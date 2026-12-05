@@ -45,6 +45,15 @@ header{width:100%;display:flex;align-items:center;justify-content:space-between;
 button{border:none;border-radius:12px;padding:12px 22px;font-weight:800;font-size:15px;cursor:pointer;touch-action:manipulation}
 .btn-new{background:var(--accent);color:#222}
 .btn-ghost{background:rgba(255,255,255,.15);color:#fff}
+
+/* Kod Uygula Kutusu */
+.promo-box{width:min(92vw,400px);margin-top:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.promo-row{display:flex;gap:8px}
+#promoInput{flex:1;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.35);color:#fff;font-size:14px;font-weight:700;text-transform:uppercase;outline:none}
+#promoInput:focus{border-color:var(--accent)}
+.btn-promo{background:linear-gradient(135deg,#6bcb77,#38b000);color:#fff;padding:10px 16px;font-size:14px;border-radius:10px;white-space:nowrap}
+#promoMsg{font-size:12px;font-weight:700;min-height:16px;text-align:center}
+
 .hint{margin-top:10px;font-size:12px;opacity:.6;text-align:center;line-height:1.6}
 /* Skor tablosu */
 #board-leader{width:min(92vw,400px);margin-top:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px 16px}
@@ -74,7 +83,7 @@ button{border:none;border-radius:12px;padding:12px 22px;font-weight:800;font-siz
 .mini-leader{text-align:left;margin-top:12px;background:rgba(0,0,0,.25);border-radius:12px;padding:10px 12px;max-height:150px;overflow-y:auto}
 .mini-leader h4{font-size:12px;letter-spacing:1px;opacity:.7;margin-bottom:6px}
 .mini-leader div{display:flex;justify-content:space-between;font-size:13px;font-weight:600;padding:3px 0}
-#float-score{position:fixed;z-index:60;font-weight:900;color:var(--accent);pointer-events:none;animation:floatUp 1s ease forwards;font-size:22px;text-shadow:0 2px 10px #000}
+#float-score{position:fixed;z-index:60;font-weight:900;color:var(--accent);pointer-events:none;animation:floatUp 1s ease forwards;font-size:24px;text-shadow:0 2px 10px #000}
 @keyframes floatUp{to{transform:translateY(-60px);opacity:0}}
 @media(max-width:380px){.pcell{width:18px;height:18px}.mega-logo{font-size:36px}}
 </style>
@@ -83,13 +92,23 @@ button{border:none;border-radius:12px;padding:12px 22px;font-weight:800;font-siz
 <canvas id="stars"></canvas>
 <div class="wrap">
 <header>
-<div class="logo">MECA<span>BLOCK</span><small>BLOK YAPBOZ</small></div>
+<div class="logo">MECA<span>BLOCK</span><small>SÜPER KOLAY MOD</small></div>
 <div class="scores"><div class="pill"><b id="score">0</b><i>SKOR</i></div><div class="pill"><b id="best">0</b><i>REKOR</i></div></div>
 </header>
 <div id="playerBadge">👤 Oyuncu</div>
 <div id="combo"></div>
 <div id="board-wrap"><div id="board"></div></div>
 <div id="tray"></div>
+
+<!-- KOD UYGULA BÖLÜMÜ -->
+<div class="promo-box">
+  <div class="promo-row">
+    <input id="promoInput" maxlength="20" placeholder="🎁 Hediye kodunu buraya yaz...">
+    <button class="btn-promo" id="promoBtn">Kod Uygula</button>
+  </div>
+  <div id="promoMsg"></div>
+</div>
+
 <div class="btns">
 <button class="btn-new">🔄 Yeni Oyun</button>
 <button class="btn-ghost" id="soundBtn">🔊 Ses</button>
@@ -98,7 +117,7 @@ button{border:none;border-radius:12px;padding:12px 22px;font-weight:800;font-siz
 <h3>🏆 SKOR TABLOSU <span style="opacity:.55;font-weight:400">(bu cihaz)</span></h3>
 <ol id="leaderList"></ol>
 </div>
-<div class="hint">📱 Parçaya <b>tek dokun</b>: en iyi boşluğa otomatik yerleşir ✨<br>Ya da basılı tut, sürükle, bırak. Satırı doldur, patlat!</div>
+<div class="hint">✨ Yanma yok! Yeni bloklar her zaman boşluklara uygun gelir.<br>📱 Parçaya <b>tek dokun</b> veya sürükle bırak!</div>
 </div>
 <div id="drag-layer"></div>
 
@@ -109,7 +128,7 @@ button{border:none;border-radius:12px;padding:12px 22px;font-weight:800;font-siz
 <div class="blocks-row">
 <div class="bdemo" style="background:#ff6b6b"></div><div class="bdemo" style="background:#ffd93d"></div><div class="bdemo" style="background:#6bcb77"></div><div class="bdemo" style="background:#4d96ff"></div><div class="bdemo" style="background:#9b5de5"></div>
 </div>
-<p>8×8 tahtaya parçaları yerleştir,<br>satırları patlat, rekora koş! 🎯</p>
+<p>Yanmasız çok kolay mod!<br>Blokları yerleştir, satırları patlat! 🎯</p>
 <input id="nameInput" maxlength="12" placeholder="Adını yaz (örn: MECA)">
 <button class="btn-play">▶ OYNA</button>
 <div class="mini-leader"><h4>🏆 EN İYİ SKORLAR</h4><div id="startLeader">Henüz skor yok — ilk sen ol!</div></div>
@@ -117,7 +136,7 @@ button{border:none;border-radius:12px;padding:12px 22px;font-weight:800;font-siz
 
 <!-- OYUN SONU -->
 <div id="overlay"><div class="card">
-<h2>💥 Oyun Bitti!</h2><p id="overPlayer"></p>
+<h2>🎉 Tebrikler!</h2><p id="overPlayer"></p>
 <div class="big" id="finalScore">0</div>
 <p id="newRecord" style="color:#ffd93d;font-weight:800"></p>
 <div class="mini-leader"><h4>🏆 SKOR TABLOSU</h4><div id="overLeader"></div></div>
@@ -127,28 +146,28 @@ button{border:none;border-radius:12px;padding:12px 22px;font-weight:800;font-siz
 <script>
 'use strict';
 
-// Kullanım: index.html içindeki mevcut script bölümünün içeriğini bu dosyayla değiştirin.
-// HTML ve CSS değişmez; mevcut düğmelerin onclick bağlantıları korunur.
-
-// Ayarlar: oyun kuralları ve parça dağılımı değişmedi.
 const SIZE = 8;
 const COLORS = ['#ff6b6b', '#ffa502', '#ffd93d', '#6bcb77', '#4d96ff', '#9b5de5', '#f15bb5', '#00d2d3', '#ff9f1c'];
+
 const SHAPES = [
-  [[1]], [[1,1]], [[1],[1]], [[1,1,1]], [[1],[1],[1]],
-  [[1,1],[1,1]], [[1,1,1,1]], [[1],[1],[1],[1]],
-  [[1,1,1],[1,0,0]], [[1,1,1],[0,0,1]], [[1,0,0],[1,1,1]], [[0,0,1],[1,1,1]],
-  [[1,1,0],[0,1,1]], [[0,1,1],[1,1,0]], [[1,0],[1,1],[0,1]], [[0,1],[1,1],[1,0]],
-  [[1,1,1],[0,1,0]], [[0,1,0],[1,1,1]], [[1,0],[1,1],[1,0]], [[0,1],[1,1],[0,1]],
-  [[1,1,1,1,1]], [[1],[1],[1],[1],[1]], [[1,1,1],[1,1,1],[1,1,1]],
-  [[1,1],[1,1],[1,1]], [[1,1,1],[1,1,1]], [[0,1,0],[1,1,1],[0,1,0]],
-  [[1,1,0],[1,1,0]], [[1,0,0],[1,0,0],[1,1,1]], [[1,1],[1,0],[1,0]],
-  [[1,1,1],[1,0,0],[1,0,0]], [[1,1],[1,1],[1,0]]
+  [[1]],
+  [[1,1]], [[1],[1]],
+  [[1,1,1]], [[1],[1],[1]],
+  [[1,1],[1,1]],
+  [[1,1,1,1]], [[1],[1],[1],[1]],
+  [[1,1],[1,0]], [[1,1],[0,1]], [[1,0],[1,1]], [[0,1],[1,1]],
+  [[1,1,1],[0,1,0]], [[0,1,0],[1,1,1]],
+  [[1,1,1],[1,1,1]]
 ];
-// Tekrarlanan 4'lü yatay parça, önceki seçilme olasılığını korur.
-const EASY = [0,1,2,3,4,5,6,7,24,23,22,30,20,6,21].map(index => SHAPES[index]);
+
+const PROMO_CODES = {
+  'ENESBLOCK': 1000,
+  'MECABLOCK': 1000,
+  '51004546162': 15000
+};
+
 const GLOBAL_URL = 'https://jsonblob.com/api/jsonBlob/01a245c1-016c-7ddf-8712-92d04360da75';
 
-// Saf oyun mantığı: DOM'dan bağımsız, test edilebilir.
 function emptyBoard() {
   return Array.from({length: SIZE}, () => Array(SIZE).fill(null));
 }
@@ -224,33 +243,37 @@ function normalizeScores(value) {
     .sort((a, b) => b.score - a.score);
 }
 
-// Arayüz ve oyun durumu tek yerde tutulur.
 const ui = Object.fromEntries([
   'board', 'tray', 'drag-layer', 'score', 'best', 'combo', 'playerBadge',
   'nameInput', 'startScreen', 'overlay', 'finalScore', 'overPlayer',
-  'newRecord', 'leaderList', 'startLeader', 'overLeader', 'soundBtn'
+  'newRecord', 'leaderList', 'startLeader', 'overLeader', 'soundBtn',
+  'promoInput', 'promoBtn', 'promoMsg'
 ].map(id => [id, document.getElementById(id)]));
+
 const storage = {
   read(key, fallback) {
     try { return localStorage.getItem('mecablock_' + key) ?? fallback; }
     catch { return fallback; }
   },
   write(key, value) {
-    try { localStorage.setItem('mecablock_' + key, value); } catch { /* Cihaz depolaması kapalıysa oyun devam eder. */ }
+    try { localStorage.setItem('mecablock_' + key, value); } catch {}
   }
 };
+
 let savedScores;
 try { savedScores = normalizeScores(JSON.parse(storage.read('scores', '[]'))); }
 catch { savedScores = []; }
+
 const state = {
   board: emptyBoard(), tray: [], score: 0, combo: 0,
   best: Number(storage.read('best', 0)) || 0,
   name: storage.read('name', ''), localScores: savedScores,
   globalScores: [], globalReady: false, sound: true, audio: null,
   drag: null, busy: false, ended: false, started: false,
+  usedCodes: new Set(),
   timers: new Set()
 };
-// Yeni oyun, önceki oyunun gecikmeli işlemlerini iptal eder.
+
 function later(action, delay) {
   const timer = setTimeout(() => { state.timers.delete(timer); action(); }, delay);
   state.timers.add(timer);
@@ -268,11 +291,11 @@ function beep(frequency, duration = 0.12, type = 'square', volume = 0.08) {
     oscillator.start();
     gain.gain.exponentialRampToValueAtTime(0.001, state.audio.currentTime + duration);
     oscillator.stop(state.audio.currentTime + duration);
-  } catch { /* Ses desteği olmadan da oynanabilir. */ }
+  } catch {}
 }
 function toggleSound() {
   state.sound = !state.sound;
-  ui.soundBtn.textContent = state.sound ? 'Ses açık' : 'Sessiz';
+  ui.soundBtn.textContent = state.sound ? '🔊 Ses' : '🔇 Sessiz';
 }
 function updateScore() {
   if (state.score > state.best) {
@@ -282,6 +305,39 @@ function updateScore() {
   ui.score.textContent = state.score;
   ui.best.textContent = state.best;
 }
+
+function applyPromoCode() {
+  const raw = ui.promoInput.value.trim().toUpperCase();
+  if (!raw) {
+    ui.promoMsg.style.color = '#ffd93d';
+    ui.promoMsg.textContent = 'Lütfen bir kod gir!';
+    return;
+  }
+  if (state.usedCodes.has(raw)) {
+    ui.promoMsg.style.color = '#ff6b6b';
+    ui.promoMsg.textContent = 'Bu kodu bu oyunda zaten kullandın!';
+    beep(150, 0.15, 'sawtooth', 0.06);
+    return;
+  }
+  if (Object.prototype.hasOwnProperty.call(PROMO_CODES, raw)) {
+    const bonus = PROMO_CODES[raw];
+    state.usedCodes.add(raw);
+    state.score += bonus;
+    updateScore();
+    saveScore();
+    ui.promoInput.value = '';
+    ui.promoMsg.style.color = '#6bcb77';
+    ui.promoMsg.textContent = `🎉 Harika! ${raw} kodu ile +${bonus.toLocaleString('tr-TR')} skor eklendi!`;
+    floatText('+' + bonus);
+    beep(600, 0.15);
+    later(() => beep(900, 0.25), 130);
+  } else {
+    ui.promoMsg.style.color = '#ff6b6b';
+    ui.promoMsg.textContent = '❌ Geçersiz kod!';
+    beep(150, 0.15, 'sawtooth', 0.06);
+  }
+}
+
 function renderScoreList(target, scores, limit, numbered = false) {
   target.replaceChildren();
   if (!scores.length) {
@@ -301,7 +357,7 @@ function renderScoreList(target, scores, limit, numbered = false) {
 function renderLeader() {
   const online = state.globalReady && state.globalScores.length > 0;
   const scores = online ? state.globalScores : state.localScores;
-  document.querySelector('#board-leader h3').textContent = `SKOR TABLOSU (${online ? 'herkes — online' : 'bu cihaz'})`;
+  document.querySelector('#board-leader h3').textContent = `🏆 SKOR TABLOSU (${online ? 'herkes — online' : 'bu cihaz'})`;
   renderScoreList(ui.leaderList, scores, 10, true);
   renderScoreList(ui.startLeader, scores, 5);
   renderScoreList(ui.overLeader, state.localScores, 5);
@@ -323,7 +379,6 @@ async function loadGlobal() {
 async function pushGlobal(entry) {
   try {
     const previous = await fetchGlobal();
-    // Okuma başarısızsa uzak listeyi eski bir kopyayla ezme.
     if (previous === null) return;
     const scores = normalizeScores([...previous, {...entry, ts: Date.now()}]).slice(0, 20);
     const response = await fetch(GLOBAL_URL, {
@@ -333,7 +388,7 @@ async function pushGlobal(entry) {
     state.globalScores = scores.slice(0, 10);
     state.globalReady = true;
     renderLeader();
-  } catch { /* Yerel skor, ağ hatasından etkilenmez. */ }
+  } catch {}
 }
 function saveScore() {
   if (state.score <= 0) return;
@@ -357,9 +412,12 @@ function newGame() {
   state.board = emptyBoard();
   state.score = state.combo = 0;
   state.busy = state.ended = false;
+  state.usedCodes.clear();
+  ui.promoMsg.textContent = '';
+  ui.promoInput.value = '';
   ui.overlay.classList.remove('show');
   ui.combo.textContent = '';
-  ui.playerBadge.textContent = state.name || 'Oyuncu';
+  ui.playerBadge.textContent = '👤 ' + (state.name || 'Oyuncu');
   document.querySelectorAll('.float-score').forEach(element => element.remove());
   updateScore();
   paintBoard();
@@ -381,15 +439,42 @@ function paintBoard() {
     cell.style.background = value || '';
   });
 }
-function randomPiece() {
-  const pool = Math.random() < 0.75 ? EASY : SHAPES;
-  return {shape: pool[Math.floor(Math.random() * pool.length)], color: COLORS[Math.floor(Math.random() * COLORS.length)]};
+
+function createFittingPiece(boardState) {
+  const color = COLORS[Math.floor(Math.random() * COLORS.length)];
+  const shuffled = [...SHAPES].sort(() => Math.random() - 0.5);
+  if (Math.random() < 0.6) {
+    shuffled.unshift([[1]], [[1,1]], [[1],[1]], [[1,1,1]], [[1],[1],[1]]);
+  }
+  for (const shape of shuffled) {
+    const candidate = {shape, color};
+    if (hasSpace(boardState, candidate)) {
+      return candidate;
+    }
+  }
+  return {shape: [[1]], color};
 }
+
 function dealTray() {
-  state.tray = Array.from({length: 3}, randomPiece);
+  state.tray = [];
+  const simBoard = state.board.map(row => row.slice());
+  for (let i = 0; i < 3; i++) {
+    const piece = createFittingPiece(simBoard);
+    state.tray.push(piece);
+    const anchor = bestAnchor(simBoard, piece);
+    if (anchor) {
+      for (const [dr, dc] of shapeCells(piece.shape)) {
+        simBoard[anchor.r + dr][anchor.c + dc] = 1;
+      }
+      const lines = fullLines(simBoard);
+      for (const idx of lines.cells) {
+        simBoard[Math.floor(idx / SIZE)][idx % SIZE] = null;
+      }
+    }
+  }
   renderTray();
 }
-// Tepsi ve sürükleme görseli aynı parça çizimini kullanır.
+
 function pieceElement(piece, cellSize) {
   const element = document.createElement('div');
   element.className = 'piece';
@@ -404,7 +489,15 @@ function pieceElement(piece, cellSize) {
   }
   return element;
 }
+
 function renderTray() {
+  for (let i = 0; i < state.tray.length; i++) {
+    const p = state.tray[i];
+    if (p && !hasSpace(state.board, p)) {
+      state.tray[i] = createFittingPiece(state.board);
+    }
+  }
+
   ui.tray.replaceChildren();
   state.tray.forEach((piece, index) => {
     const slot = document.createElement('div');
@@ -412,17 +505,16 @@ function renderTray() {
     ui.tray.appendChild(slot);
     if (!piece) return;
     const element = pieceElement(piece);
-    if (!hasSpace(state.board, piece)) element.classList.add('dim');
     slot.appendChild(element);
     attachDrag(element, piece, index);
   });
-  checkGameOver();
 }
+
 function attachDrag(element, piece, index) {
   element.addEventListener('pointerdown', event => {
     if (state.busy || state.ended || !state.started || state.drag) return;
     event.preventDefault();
-    try { element.setPointerCapture(event.pointerId); } catch { /* Eski tarayıcılar. */ }
+    try { element.setPointerCapture(event.pointerId); } catch {}
     state.drag = {piece, index, pointerId: event.pointerId, x: event.clientX, y: event.clientY, time: Date.now()};
     const cellSize = ui.board.children[0].getBoundingClientRect().width + 5;
     ui['drag-layer'].replaceChildren(pieceElement(piece, cellSize));
@@ -474,7 +566,7 @@ function previewAt(event) {
     if (inside(r, c)) ui.board.children[r * SIZE + c].classList.add(anchor ? 'preview-ok' : 'preview-bad');
   }
 }
-// Dokunma ve sürükleme aynı yerleştirme akışından geçer.
+
 function commitMove(index, anchor) {
   const piece = state.tray[index];
   if (state.busy || state.ended || !piece) return;
@@ -490,14 +582,30 @@ function commitMove(index, anchor) {
   updateScore();
   paintBoard();
   beep(300, 0.1);
-  if (state.tray.every(piece => !piece)) dealTray();
-  else renderTray();
+
+  if (state.tray.every(p => !p)) {
+    dealTray();
+  } else {
+    renderTray();
+  }
   later(clearLines, 120);
 }
+
 function finishMove() {
   state.busy = false;
+  const isCompletelyFull = state.board.every(row => row.every(Boolean));
+  if (isCompletelyFull) {
+    for (let r = 3; r <= 4; r++) {
+      for (let c = 0; c < SIZE; c++) {
+        state.board[r][c] = null;
+      }
+    }
+    paintBoard();
+    floatText('✨ ALAN AÇILDI!');
+  }
   renderTray();
 }
+
 function clearLines() {
   const lines = fullLines(state.board);
   if (!lines.total) {
@@ -537,21 +645,6 @@ function floatText(text) {
   document.body.appendChild(element);
   later(() => element.remove(), 1000);
 }
-function checkGameOver() {
-  if (!state.started || state.busy || state.ended) return;
-  const remaining = state.tray.filter(Boolean);
-  if (!remaining.length || remaining.some(piece => hasSpace(state.board, piece))) return;
-  state.ended = true;
-  later(() => {
-    ui.finalScore.textContent = state.score;
-    ui.overPlayer.textContent = state.name;
-    ui.newRecord.textContent = state.score >= state.best && state.score > 0 ? 'Yeni Rekor!' : '';
-    saveScore();
-    renderLeader();
-    ui.overlay.classList.add('show');
-    beep(200, 0.4, 'sawtooth', 0.08);
-  }, 600);
-}
 function animateStars() {
   const canvas = document.getElementById('stars'), context = canvas.getContext('2d');
   if (!context) return;
@@ -578,6 +671,8 @@ function animateStars() {
   frame();
 }
 ui.nameInput.addEventListener('keydown', event => { if (event.key === 'Enter') startGame(); });
+ui.promoInput.addEventListener('keydown', event => { if (event.key === 'Enter') applyPromoCode(); });
+ui.promoBtn.addEventListener('click', applyPromoCode);
 ui.nameInput.value = state.name;
 buildBoard();
 newGame();
@@ -590,7 +685,6 @@ ui.soundBtn.addEventListener('click', toggleSound);
 document.querySelector('.btn-new').addEventListener('click', newGame);
 document.querySelector('#startScreen .btn-play').addEventListener('click', startGame);
 document.querySelector('#overlay .btn-play').addEventListener('click', newGame);
-
 </script>
 </body>
 </html>
