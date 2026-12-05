@@ -92,7 +92,7 @@ button{border:none;border-radius:12px;padding:12px 22px;font-weight:800;font-siz
 <canvas id="stars"></canvas>
 <div class="wrap">
 <header>
-<div class="logo">MECA<span>BLOCK</span><small>SÜPER KOLAY MOD</small></div>
+<div class="logo">MECA<span>BLOCK</span><small>BLOK YAPBOZ</small></div>
 <div class="scores"><div class="pill"><b id="score">0</b><i>SKOR</i></div><div class="pill"><b id="best">0</b><i>REKOR</i></div></div>
 </header>
 <div id="playerBadge">👤 Oyuncu</div>
@@ -117,7 +117,7 @@ button{border:none;border-radius:12px;padding:12px 22px;font-weight:800;font-siz
 <h3>🏆 SKOR TABLOSU <span style="opacity:.55;font-weight:400">(bu cihaz)</span></h3>
 <ol id="leaderList"></ol>
 </div>
-<div class="hint">✨ Yanma yok! Yeni bloklar her zaman boşluklara uygun gelir.<br>📱 Parçaya <b>tek dokun</b> veya sürükle bırak!</div>
+<div class="hint">📱 Parçaya <b>tek dokun</b> veya sürükle bırak. Satırı doldur, patlat!<br>⚠️ 3 blok da sığmazsa oyun biter — yerini dikkatli seç!</div>
 </div>
 <div id="drag-layer"></div>
 
@@ -128,7 +128,7 @@ button{border:none;border-radius:12px;padding:12px 22px;font-weight:800;font-siz
 <div class="blocks-row">
 <div class="bdemo" style="background:#ff6b6b"></div><div class="bdemo" style="background:#ffd93d"></div><div class="bdemo" style="background:#6bcb77"></div><div class="bdemo" style="background:#4d96ff"></div><div class="bdemo" style="background:#9b5de5"></div>
 </div>
-<p>Yanmasız çok kolay mod!<br>Blokları yerleştir, satırları patlat! 🎯</p>
+<p>8×8 tahtaya parçaları yerleştir,<br>satırları patlat, rekora koş! 🎯</p>
 <input id="nameInput" maxlength="12" placeholder="Adını yaz (örn: MECA)">
 <button class="btn-play">▶ OYNA</button>
 <div class="mini-leader"><h4>🏆 EN İYİ SKORLAR</h4><div id="startLeader">Henüz skor yok — ilk sen ol!</div></div>
@@ -136,7 +136,7 @@ button{border:none;border-radius:12px;padding:12px 22px;font-weight:800;font-siz
 
 <!-- OYUN SONU -->
 <div id="overlay"><div class="card">
-<h2>🎉 Tebrikler!</h2><p id="overPlayer"></p>
+<h2>💥 Oyun Bitti!</h2><p id="overPlayer"></p>
 <div class="big" id="finalScore">0</div>
 <p id="newRecord" style="color:#ffd93d;font-weight:800"></p>
 <div class="mini-leader"><h4>🏆 SKOR TABLOSU</h4><div id="overLeader"></div></div>
@@ -149,17 +149,21 @@ button{border:none;border-radius:12px;padding:12px 22px;font-weight:800;font-siz
 const SIZE = 8;
 const COLORS = ['#ff6b6b', '#ffa502', '#ffd93d', '#6bcb77', '#4d96ff', '#9b5de5', '#f15bb5', '#00d2d3', '#ff9f1c'];
 
+// Dengeli / Zorlaştırılmış Parça Havuzu: büyük kareler, L bloklar, T bloklar, Z/S şekilleri ve 5'li çubuklar dahil
 const SHAPES = [
-  [[1]],
-  [[1,1]], [[1],[1]],
-  [[1,1,1]], [[1],[1],[1]],
-  [[1,1],[1,1]],
-  [[1,1,1,1]], [[1],[1],[1],[1]],
-  [[1,1],[1,0]], [[1,1],[0,1]], [[1,0],[1,1]], [[0,1],[1,1]],
-  [[1,1,1],[0,1,0]], [[0,1,0],[1,1,1]],
-  [[1,1,1],[1,1,1]]
+  [[1]], [[1,1]], [[1],[1]], [[1,1,1]], [[1],[1],[1]],
+  [[1,1],[1,1]], [[1,1,1,1]], [[1],[1],[1],[1]],
+  [[1,1,1],[1,0,0]], [[1,1,1],[0,0,1]], [[1,0,0],[1,1,1]], [[0,0,1],[1,1,1]],
+  [[1,1,0],[0,1,1]], [[0,1,1],[1,1,0]], [[1,0],[1,1],[0,1]], [[0,1],[1,1],[1,0]],
+  [[1,1,1],[0,1,0]], [[0,1,0],[1,1,1]], [[1,0],[1,1],[1,0]], [[0,1],[1,1],[0,1]],
+  [[1,1,1,1,1]], [[1],[1],[1],[1],[1]], [[1,1,1],[1,1,1],[1,1,1]],
+  [[1,1],[1,1],[1,1]], [[1,1,1],[1,1,1]], [[0,1,0],[1,1,1],[0,1,0]],
+  [[1,0,0],[1,0,0],[1,1,1]], [[0,0,1],[0,0,1],[1,1,1]],
+  [[1,1,1],[1,0,0],[1,0,0]], [[1,1,1],[0,0,1],[0,0,1]],
+  [[1,1],[1,0]], [[1,1],[0,1]], [[1,0],[1,1]], [[0,1],[1,1]]
 ];
 
+// Hediye Kodları
 const PROMO_CODES = {
   'ENESBLOCK': 1000,
   'MECABLOCK': 1000,
@@ -306,6 +310,7 @@ function updateScore() {
   ui.best.textContent = state.best;
 }
 
+// Kod Uygula Fonksiyonu
 function applyPromoCode() {
   const raw = ui.promoInput.value.trim().toUpperCase();
   if (!raw) {
@@ -440,36 +445,28 @@ function paintBoard() {
   });
 }
 
-function createFittingPiece(boardState) {
-  const color = COLORS[Math.floor(Math.random() * COLORS.length)];
-  const shuffled = [...SHAPES].sort(() => Math.random() - 0.5);
-  if (Math.random() < 0.6) {
-    shuffled.unshift([[1]], [[1,1]], [[1],[1]], [[1,1,1]], [[1],[1],[1]]);
-  }
-  for (const shape of shuffled) {
-    const candidate = {shape, color};
-    if (hasSpace(boardState, candidate)) {
-      return candidate;
-    }
-  }
-  return {shape: [[1]], color};
+// Zorlaştırılmış rastgele parça üretimi: tüm büyük ve karmaşık şekiller dengeli şekilde gelir
+function randomPiece() {
+  // Skor arttıkça büyük ve zor şekillerin gelme ihtimali de artar
+  const hardBias = Math.min(0.65, 0.35 + state.score / 8000);
+  const largeShapes = SHAPES.filter(s => shapeCells(s).length >= 4);
+  const pool = Math.random() < hardBias ? largeShapes : SHAPES;
+  return {
+    shape: pool[Math.floor(Math.random() * pool.length)],
+    color: COLORS[Math.floor(Math.random() * COLORS.length)]
+  };
 }
 
 function dealTray() {
-  state.tray = [];
-  const simBoard = state.board.map(row => row.slice());
-  for (let i = 0; i < 3; i++) {
-    const piece = createFittingPiece(simBoard);
-    state.tray.push(piece);
-    const anchor = bestAnchor(simBoard, piece);
-    if (anchor) {
-      for (const [dr, dc] of shapeCells(piece.shape)) {
-        simBoard[anchor.r + dr][anchor.c + dc] = 1;
-      }
-      const lines = fullLines(simBoard);
-      for (const idx of lines.cells) {
-        simBoard[Math.floor(idx / SIZE)][idx % SIZE] = null;
-      }
+  state.tray = Array.from({length: 3}, randomPiece);
+  // En az 1 tanesinin sığma ihtimali olsun ama diğer 2'si tamamen zorlu gelebilsin
+  if (!state.tray.some(p => hasSpace(state.board, p))) {
+    const fitting = SHAPES.filter(s => hasSpace(state.board, {shape: s}));
+    if (fitting.length > 0) {
+      state.tray[Math.floor(Math.random() * 3)] = {
+        shape: fitting[Math.floor(Math.random() * fitting.length)],
+        color: COLORS[Math.floor(Math.random() * COLORS.length)]
+      };
     }
   }
   renderTray();
@@ -491,13 +488,6 @@ function pieceElement(piece, cellSize) {
 }
 
 function renderTray() {
-  for (let i = 0; i < state.tray.length; i++) {
-    const p = state.tray[i];
-    if (p && !hasSpace(state.board, p)) {
-      state.tray[i] = createFittingPiece(state.board);
-    }
-  }
-
   ui.tray.replaceChildren();
   state.tray.forEach((piece, index) => {
     const slot = document.createElement('div');
@@ -505,9 +495,11 @@ function renderTray() {
     ui.tray.appendChild(slot);
     if (!piece) return;
     const element = pieceElement(piece);
+    if (!hasSpace(state.board, piece)) element.classList.add('dim');
     slot.appendChild(element);
     attachDrag(element, piece, index);
   });
+  checkGameOver();
 }
 
 function attachDrag(element, piece, index) {
@@ -593,16 +585,6 @@ function commitMove(index, anchor) {
 
 function finishMove() {
   state.busy = false;
-  const isCompletelyFull = state.board.every(row => row.every(Boolean));
-  if (isCompletelyFull) {
-    for (let r = 3; r <= 4; r++) {
-      for (let c = 0; c < SIZE; c++) {
-        state.board[r][c] = null;
-      }
-    }
-    paintBoard();
-    floatText('✨ ALAN AÇILDI!');
-  }
   renderTray();
 }
 
@@ -634,6 +616,7 @@ function clearLines() {
     finishMove();
   }, 300);
 }
+
 function floatText(text) {
   const element = document.createElement('div');
   element.id = 'float-score';
@@ -645,6 +628,23 @@ function floatText(text) {
   document.body.appendChild(element);
   later(() => element.remove(), 1000);
 }
+
+function checkGameOver() {
+  if (!state.started || state.busy || state.ended) return;
+  const remaining = state.tray.filter(Boolean);
+  if (!remaining.length || remaining.some(piece => hasSpace(state.board, piece))) return;
+  state.ended = true;
+  later(() => {
+    ui.finalScore.textContent = state.score;
+    ui.overPlayer.textContent = state.name;
+    ui.newRecord.textContent = state.score >= state.best && state.score > 0 ? '🏆 Yeni Rekor!' : '';
+    saveScore();
+    renderLeader();
+    ui.overlay.classList.add('show');
+    beep(200, 0.4, 'sawtooth', 0.08);
+  }, 600);
+}
+
 function animateStars() {
   const canvas = document.getElementById('stars'), context = canvas.getContext('2d');
   if (!context) return;
