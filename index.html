@@ -22,7 +22,9 @@ header{width:100%;display:flex;align-items:center;justify-content:space-between;
 .scores{display:flex;gap:8px}
 .pill{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:6px 12px;text-align:center;min-width:72px}
 .pill b{font-size:18px;display:block}.pill i{font-style:normal;font-size:10px;opacity:.7;letter-spacing:1px}
-#playerBadge{font-size:12px;font-weight:700;opacity:.85;background:rgba(255,217,61,.15);border:1px solid rgba(255,217,61,.4);padding:4px 12px;border-radius:20px;margin-bottom:6px}
+.top-meta{display:flex;gap:8px;align-items:center;justify-content:center;margin-bottom:6px;flex-wrap:wrap}
+#playerBadge{font-size:12px;font-weight:700;opacity:.9;background:rgba(255,217,61,.15);border:1px solid rgba(255,217,61,.4);padding:4px 12px;border-radius:20px}
+#levelBadge{font-size:12px;font-weight:800;color:#ff9f1c;background:rgba(255,159,28,.16);border:1px solid rgba(255,159,28,.45);padding:4px 12px;border-radius:20px}
 #combo{height:26px;font-weight:800;color:var(--accent);font-size:18px;text-shadow:0 2px 12px rgba(255,217,61,.6);transition:transform .2s}
 #combo.pop{transform:scale(1.3)}
 #board-wrap{position:relative;width:min(92vw,400px);aspect-ratio:1}
@@ -46,13 +48,14 @@ button{border:none;border-radius:12px;padding:12px 22px;font-weight:800;font-siz
 .btn-new{background:var(--accent);color:#222}
 .btn-ghost{background:rgba(255,255,255,.15);color:#fff}
 
-/* Kod Uygula Kutusu */
+/* Kod Uygula Kutusu (Oyun içi ve Başlangıç ekranı) */
 .promo-box{width:min(92vw,400px);margin-top:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
-.promo-row{display:flex;gap:8px}
-#promoInput{flex:1;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.35);color:#fff;font-size:14px;font-weight:700;text-transform:uppercase;outline:none}
-#promoInput:focus{border-color:var(--accent)}
-.btn-promo{background:linear-gradient(135deg,#6bcb77,#38b000);color:#fff;padding:10px 16px;font-size:14px;border-radius:10px;white-space:nowrap}
-#promoMsg{font-size:12px;font-weight:700;min-height:16px;text-align:center}
+.start-promo-box{width:100%;margin-top:10px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:9px 10px;display:flex;flex-direction:column;gap:5px}
+.promo-row{display:flex;gap:6px}
+.promo-input{flex:1;min-width:0;padding:10px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.35);color:#fff;font-size:13px;font-weight:700;text-transform:uppercase;outline:none}
+.promo-input:focus{border-color:var(--accent)}
+.btn-promo{background:linear-gradient(135deg,#6bcb77,#38b000);color:#fff;padding:10px 13px;font-size:13px;border-radius:10px;white-space:nowrap}
+.promo-msg{font-size:12px;font-weight:700;min-height:16px;text-align:center}
 
 .hint{margin-top:10px;font-size:12px;opacity:.6;text-align:center;line-height:1.6}
 /* Skor tablosu */
@@ -66,7 +69,7 @@ button{border:none;border-radius:12px;padding:12px 22px;font-weight:800;font-siz
 /* Overlay / başlangıç */
 #overlay,#startScreen{position:fixed;inset:0;background:rgba(10,10,30,.88);backdrop-filter:blur(8px);display:none;z-index:100;justify-content:center;align-items:center;padding:16px;overflow-y:auto}
 #overlay.show,#startScreen.show{display:flex}
-.card{background:#23244f;border-radius:22px;padding:28px 24px;text-align:center;max-width:340px;width:100%;border:1px solid rgba(255,255,255,.15);box-shadow:0 20px 60px rgba(0,0,0,.6);animation:up .3s ease;max-height:92dvh;overflow-y:auto}
+.card{background:#23244f;border-radius:22px;padding:24px 20px;text-align:center;max-width:350px;width:100%;border:1px solid rgba(255,255,255,.15);box-shadow:0 20px 60px rgba(0,0,0,.6);animation:up .3s ease;max-height:94dvh;overflow-y:auto}
 @keyframes up{from{transform:translateY(30px);opacity:0}}
 .mega-logo{font-size:44px;font-weight:900;line-height:1}
 .mega-logo span{color:var(--accent);text-shadow:0 0 30px rgba(255,217,61,.6)}
@@ -77,13 +80,13 @@ button{border:none;border-radius:12px;padding:12px 22px;font-weight:800;font-siz
 @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 .card p{opacity:.75;margin-bottom:8px;font-size:14px}
 .card .big{font-size:46px;font-weight:900;color:var(--accent);margin:8px 0}
-#nameInput{width:100%;padding:13px 14px;border-radius:12px;border:2px solid rgba(255,255,255,.2);background:rgba(0,0,0,.3);color:#fff;font-size:16px;font-weight:700;text-align:center;margin:8px 0 10px;outline:none}
+#nameInput{width:100%;padding:12px 14px;border-radius:12px;border:2px solid rgba(255,255,255,.2);background:rgba(0,0,0,.3);color:#fff;font-size:16px;font-weight:700;text-align:center;margin:6px 0 8px;outline:none}
 #nameInput:focus{border-color:var(--accent)}
-.btn-play{width:100%;background:linear-gradient(135deg,#ffd93d,#ff9f1c);color:#222;font-size:18px;padding:14px;margin-top:4px;box-shadow:0 6px 20px rgba(255,217,61,.4)}
-.mini-leader{text-align:left;margin-top:12px;background:rgba(0,0,0,.25);border-radius:12px;padding:10px 12px;max-height:150px;overflow-y:auto}
+.btn-play{width:100%;background:linear-gradient(135deg,#ffd93d,#ff9f1c);color:#222;font-size:18px;padding:13px;margin-top:4px;box-shadow:0 6px 20px rgba(255,217,61,.4)}
+.mini-leader{text-align:left;margin-top:12px;background:rgba(0,0,0,.25);border-radius:12px;padding:10px 12px;max-height:140px;overflow-y:auto}
 .mini-leader h4{font-size:12px;letter-spacing:1px;opacity:.7;margin-bottom:6px}
 .mini-leader div{display:flex;justify-content:space-between;font-size:13px;font-weight:600;padding:3px 0}
-#float-score{position:fixed;z-index:60;font-weight:900;color:var(--accent);pointer-events:none;animation:floatUp 1s ease forwards;font-size:24px;text-shadow:0 2px 10px #000}
+#float-score{position:fixed;z-index:150;font-weight:900;color:var(--accent);pointer-events:none;animation:floatUp 1s ease forwards;font-size:24px;text-shadow:0 2px 10px #000}
 @keyframes floatUp{to{transform:translateY(-60px);opacity:0}}
 @media(max-width:380px){.pcell{width:18px;height:18px}.mega-logo{font-size:36px}}
 </style>
@@ -95,18 +98,21 @@ button{border:none;border-radius:12px;padding:12px 22px;font-weight:800;font-siz
 <div class="logo">MECA<span>BLOCK</span><small>BLOK YAPBOZ</small></div>
 <div class="scores"><div class="pill"><b id="score">0</b><i>SKOR</i></div><div class="pill"><b id="best">0</b><i>REKOR</i></div></div>
 </header>
-<div id="playerBadge">👤 Oyuncu</div>
+<div class="top-meta">
+  <div id="playerBadge">👤 Oyuncu</div>
+  <div id="levelBadge">🔥 Seviye 1 • x1.0 Puan</div>
+</div>
 <div id="combo"></div>
 <div id="board-wrap"><div id="board"></div></div>
 <div id="tray"></div>
 
-<!-- KOD UYGULA BÖLÜMÜ -->
+<!-- OYUN İÇİ KOD UYGULA BÖLÜMÜ -->
 <div class="promo-box">
   <div class="promo-row">
-    <input id="promoInput" maxlength="20" placeholder="🎁 Hediye kodunu buraya yaz...">
+    <input id="promoInput" class="promo-input" maxlength="20" placeholder="🎁 Hediye kodunu buraya yaz...">
     <button class="btn-promo" id="promoBtn">Kod Uygula</button>
   </div>
-  <div id="promoMsg"></div>
+  <div id="promoMsg" class="promo-msg"></div>
 </div>
 
 <div class="btns">
@@ -117,7 +123,7 @@ button{border:none;border-radius:12px;padding:12px 22px;font-weight:800;font-siz
 <h3>🏆 SKOR TABLOSU <span style="opacity:.55;font-weight:400">(bu cihaz)</span></h3>
 <ol id="leaderList"></ol>
 </div>
-<div class="hint">📱 Parçaya <b>tek dokun</b> veya sürükle bırak. Satırı doldur, patlat!<br>⚠️ 3 blok da sığmazsa oyun biter — yerini dikkatli seç!</div>
+<div class="hint">🔥 İlerledikçe seviye artar, parçalar zorlaşır ve <b>puan çarpanı</b> yükselir!<br>📱 Parçaya <b>tek dokun</b> veya sürükle bırak. Çoklu satır patlat, dev puan kap!</div>
 </div>
 <div id="drag-layer"></div>
 
@@ -128,9 +134,19 @@ button{border:none;border-radius:12px;padding:12px 22px;font-weight:800;font-siz
 <div class="blocks-row">
 <div class="bdemo" style="background:#ff6b6b"></div><div class="bdemo" style="background:#ffd93d"></div><div class="bdemo" style="background:#6bcb77"></div><div class="bdemo" style="background:#4d96ff"></div><div class="bdemo" style="background:#9b5de5"></div>
 </div>
-<p>8×8 tahtaya parçaları yerleştir,<br>satırları patlat, rekora koş! 🎯</p>
+<p>Gittikçe zorlaşan seviyeler ve yüksek puanlar!<br>Satırları patlat, kombolarla rekora koş! 🎯</p>
 <input id="nameInput" maxlength="12" placeholder="Adını yaz (örn: MECA)">
 <button class="btn-play">▶ OYNA</button>
+
+<!-- BAŞLANGIÇ EKRANI KOD UYGULA BÖLÜMÜ -->
+<div class="start-promo-box">
+  <div class="promo-row">
+    <input id="startPromoInput" class="promo-input" maxlength="20" placeholder="🎁 Hediye kodu gir...">
+    <button class="btn-promo" id="startPromoBtn">Kod Uygula</button>
+  </div>
+  <div id="startPromoMsg" class="promo-msg"></div>
+</div>
+
 <div class="mini-leader"><h4>🏆 EN İYİ SKORLAR</h4><div id="startLeader">Henüz skor yok — ilk sen ol!</div></div>
 </div></div>
 
@@ -149,7 +165,7 @@ button{border:none;border-radius:12px;padding:12px 22px;font-weight:800;font-siz
 const SIZE = 8;
 const COLORS = ['#ff6b6b', '#ffa502', '#ffd93d', '#6bcb77', '#4d96ff', '#9b5de5', '#f15bb5', '#00d2d3', '#ff9f1c'];
 
-// Dengeli / Zorlaştırılmış Parça Havuzu: büyük kareler, L bloklar, T bloklar, Z/S şekilleri ve 5'li çubuklar dahil
+// Zor ve çeşitli parça havuzu (çapraz, U, büyük L, 3x3, 5'li çubuklar, Z/S şekilleri dahil)
 const SHAPES = [
   [[1]], [[1,1]], [[1],[1]], [[1,1,1]], [[1],[1],[1]],
   [[1,1],[1,1]], [[1,1,1,1]], [[1],[1],[1],[1]],
@@ -160,14 +176,17 @@ const SHAPES = [
   [[1,1],[1,1],[1,1]], [[1,1,1],[1,1,1]], [[0,1,0],[1,1,1],[0,1,0]],
   [[1,0,0],[1,0,0],[1,1,1]], [[0,0,1],[0,0,1],[1,1,1]],
   [[1,1,1],[1,0,0],[1,0,0]], [[1,1,1],[0,0,1],[0,0,1]],
-  [[1,1],[1,0]], [[1,1],[0,1]], [[1,0],[1,1]], [[0,1],[1,1]]
+  [[1,0,1],[1,1,1]], [[1,1,1],[1,0,1]],
+  [[1,0,0],[0,1,0],[0,0,1]], [[0,0,1],[0,1,0],[1,0,0]],
+  [[1,0],[0,1]], [[0,1],[1,0]]
 ];
 
 // Hediye Kodları
 const PROMO_CODES = {
   'ENESBLOCK': 1000,
   'MECABLOCK': 1000,
-  '51004546162': 15000
+  '51004546162': 15000,
+  '108': 30000
 };
 
 const GLOBAL_URL = 'https://jsonblob.com/api/jsonBlob/01a245c1-016c-7ddf-8712-92d04360da75';
@@ -209,9 +228,24 @@ function fullLines(board) {
   for (const c of cols) for (let r = 0; r < SIZE; r++) cells.add(r * SIZE + c);
   return {rows, cols, cells, total: rows.length + cols.length};
 }
-function linePoints(lines, combo) {
-  return lines.cells.size * 10 + (lines.total > 1 ? lines.total * 50 : 0) + (combo > 1 ? combo * 30 : 0);
+
+// Yükseltilmiş ve Seviye Çarpanlı Puan Hesabı
+function getDifficultyState() {
+  // Her 5 hamlede bir seviye yükselir
+  const level = 1 + Math.floor(state.turns / 5);
+  const multiplier = Number((1 + (level - 1) * 0.25).toFixed(2));
+  return {level, multiplier};
 }
+
+function linePoints(lines, combo) {
+  const {multiplier} = getDifficultyState();
+  // Hücre başına 25 puan + çoklu satır bonusu + kombo bonusu * seviye çarpanı
+  const base = lines.cells.size * 25
+    + (lines.total > 1 ? lines.total * lines.total * 90 : 0)
+    + (combo > 1 ? combo * 75 : 0);
+  return Math.round(base * multiplier);
+}
+
 function nearestAnchor(board, piece, point) {
   if (!point) return null;
   const {rows, cols} = dimensions(piece);
@@ -248,10 +282,11 @@ function normalizeScores(value) {
 }
 
 const ui = Object.fromEntries([
-  'board', 'tray', 'drag-layer', 'score', 'best', 'combo', 'playerBadge',
+  'board', 'tray', 'drag-layer', 'score', 'best', 'combo', 'playerBadge', 'levelBadge',
   'nameInput', 'startScreen', 'overlay', 'finalScore', 'overPlayer',
   'newRecord', 'leaderList', 'startLeader', 'overLeader', 'soundBtn',
-  'promoInput', 'promoBtn', 'promoMsg'
+  'promoInput', 'promoBtn', 'promoMsg',
+  'startPromoInput', 'startPromoBtn', 'startPromoMsg'
 ].map(id => [id, document.getElementById(id)]));
 
 const storage = {
@@ -269,12 +304,13 @@ try { savedScores = normalizeScores(JSON.parse(storage.read('scores', '[]'))); }
 catch { savedScores = []; }
 
 const state = {
-  board: emptyBoard(), tray: [], score: 0, combo: 0,
+  board: emptyBoard(), tray: [], score: 0, combo: 0, turns: 0,
   best: Number(storage.read('best', 0)) || 0,
   name: storage.read('name', ''), localScores: savedScores,
   globalScores: [], globalReady: false, sound: true, audio: null,
   drag: null, busy: false, ended: false, started: false,
   usedCodes: new Set(),
+  pendingBonus: 0,
   timers: new Set()
 };
 
@@ -308,37 +344,51 @@ function updateScore() {
   }
   ui.score.textContent = state.score;
   ui.best.textContent = state.best;
+  const {level, multiplier} = getDifficultyState();
+  ui.levelBadge.textContent = `🔥 Seviye ${level} • x${multiplier} Puan`;
 }
 
-// Kod Uygula Fonksiyonu
-function applyPromoCode() {
-  const raw = ui.promoInput.value.trim().toUpperCase();
+function applyPromoCode(inputEl, msgEl, isStartScreen = false) {
+  const raw = inputEl.value.trim().toUpperCase();
   if (!raw) {
-    ui.promoMsg.style.color = '#ffd93d';
-    ui.promoMsg.textContent = 'Lütfen bir kod gir!';
+    msgEl.style.color = '#ffd93d';
+    msgEl.textContent = 'Lütfen bir kod gir!';
     return;
   }
   if (state.usedCodes.has(raw)) {
-    ui.promoMsg.style.color = '#ff6b6b';
-    ui.promoMsg.textContent = 'Bu kodu bu oyunda zaten kullandın!';
+    msgEl.style.color = '#ff6b6b';
+    msgEl.textContent = 'Bu kodu bu oyunda zaten kullandın!';
     beep(150, 0.15, 'sawtooth', 0.06);
     return;
   }
   if (Object.prototype.hasOwnProperty.call(PROMO_CODES, raw)) {
     const bonus = PROMO_CODES[raw];
     state.usedCodes.add(raw);
-    state.score += bonus;
-    updateScore();
-    saveScore();
-    ui.promoInput.value = '';
-    ui.promoMsg.style.color = '#6bcb77';
-    ui.promoMsg.textContent = `🎉 Harika! ${raw} kodu ile +${bonus.toLocaleString('tr-TR')} skor eklendi!`;
+    inputEl.value = '';
+    msgEl.style.color = '#6bcb77';
+
+    if (isStartScreen) {
+      state.pendingBonus += bonus;
+      const typedName = ui.nameInput.value.trim() || state.name || 'Oyuncu';
+      state.name = typedName;
+      storage.write('name', state.name);
+      state.score += bonus;
+      updateScore();
+      saveScore();
+      msgEl.textContent = `🎉 ${raw} onaylandı! Oyuna +${state.pendingBonus.toLocaleString('tr-TR')} skorla başlayacaksın!`;
+    } else {
+      state.score += bonus;
+      updateScore();
+      saveScore();
+      msgEl.textContent = `🎉 Harika! ${raw} kodu ile +${bonus.toLocaleString('tr-TR')} skor eklendi!`;
+    }
+
     floatText('+' + bonus);
     beep(600, 0.15);
     later(() => beep(900, 0.25), 130);
   } else {
-    ui.promoMsg.style.color = '#ff6b6b';
-    ui.promoMsg.textContent = '❌ Geçersiz kod!';
+    msgEl.style.color = '#ff6b6b';
+    msgEl.textContent = '❌ Geçersiz kod!';
     beep(150, 0.15, 'sawtooth', 0.06);
   }
 }
@@ -408,18 +458,32 @@ function startGame() {
   storage.write('name', state.name);
   ui.startScreen.classList.remove('show');
   state.started = true;
-  newGame();
+  newGame(true);
 }
-function newGame() {
+function newGame(keepStartBonus = false) {
   for (const timer of state.timers) clearTimeout(timer);
   state.timers.clear();
   cancelDrag();
   state.board = emptyBoard();
-  state.score = state.combo = 0;
+  state.combo = 0;
+  state.turns = 0;
   state.busy = state.ended = false;
-  state.usedCodes.clear();
-  ui.promoMsg.textContent = '';
+
+  if (keepStartBonus && state.pendingBonus > 0) {
+    state.score = state.pendingBonus;
+    state.pendingBonus = 0;
+    ui.promoMsg.style.color = '#6bcb77';
+    ui.promoMsg.textContent = `🎁 Başlangıç bonusu aktif (+${state.score.toLocaleString('tr-TR')} skor)!`;
+  } else {
+    state.score = 0;
+    state.usedCodes.clear();
+    state.pendingBonus = 0;
+    ui.promoMsg.textContent = '';
+    ui.startPromoMsg.textContent = '';
+  }
+
   ui.promoInput.value = '';
+  ui.startPromoInput.value = '';
   ui.overlay.classList.remove('show');
   ui.combo.textContent = '';
   ui.playerBadge.textContent = '👤 ' + (state.name || 'Oyuncu');
@@ -445,12 +509,17 @@ function paintBoard() {
   });
 }
 
-// Zorlaştırılmış rastgele parça üretimi: tüm büyük ve karmaşık şekiller dengeli şekilde gelir
+// Gittikçe zorlaşan parça üretimi: Seviye yükseldikçe 4, 5 ve 9 hücreli karmaşık blokların oranı artar
 function randomPiece() {
-  // Skor arttıkça büyük ve zor şekillerin gelme ihtimali de artar
-  const hardBias = Math.min(0.65, 0.35 + state.score / 8000);
-  const largeShapes = SHAPES.filter(s => shapeCells(s).length >= 4);
-  const pool = Math.random() < hardBias ? largeShapes : SHAPES;
+  const {level} = getDifficultyState();
+  // Seviye 1'de %45 zor parça, seviye arttıkça %90'a kadar çıkar
+  const hardChance = Math.min(0.90, 0.40 + level * 0.08);
+  const hardShapes = SHAPES.filter(s => {
+    const count = shapeCells(s).length;
+    const isDiagonal = s.length >= 2 && s[0].length >= 2 && (s[0][0] === 0 || s[0][s[0].length - 1] === 0);
+    return count >= 4 || isDiagonal;
+  });
+  const pool = Math.random() < hardChance ? hardShapes : SHAPES;
   return {
     shape: pool[Math.floor(Math.random() * pool.length)],
     color: COLORS[Math.floor(Math.random() * COLORS.length)]
@@ -459,8 +528,9 @@ function randomPiece() {
 
 function dealTray() {
   state.tray = Array.from({length: 3}, randomPiece);
-  // En az 1 tanesinin sığma ihtimali olsun ama diğer 2'si tamamen zorlu gelebilsin
-  if (!state.tray.some(p => hasSpace(state.board, p))) {
+  const {level} = getDifficultyState();
+  // Sadece ilk 2 seviyede kurtarıcı küçük blok ihtimali vardır; Seviye 3 ve sonrasında tamamen şans ve strateji!
+  if (level <= 2 && !state.tray.some(p => hasSpace(state.board, p))) {
     const fitting = SHAPES.filter(s => hasSpace(state.board, {shape: s}));
     if (fitting.length > 0) {
       state.tray[Math.floor(Math.random() * 3)] = {
@@ -567,13 +637,24 @@ function commitMove(index, anchor) {
     return;
   }
   state.busy = true;
+  const prevLevel = getDifficultyState().level;
+  state.turns++;
+  const {level, multiplier} = getDifficultyState();
+
   const cells = shapeCells(piece.shape);
   for (const [dr, dc] of cells) state.board[anchor.r + dr][anchor.c + dc] = piece.color;
-  state.score += cells.length;
+
+  // Yükseltilmiş yerleştirme puanı: her kare 5 puan * seviye çarpanı
+  const placePoints = Math.round(cells.length * 5 * multiplier);
+  state.score += placePoints;
   state.tray[index] = null;
   updateScore();
   paintBoard();
   beep(300, 0.1);
+
+  if (level > prevLevel) {
+    floatText(`🔥 SEVİYE ${level}!`);
+  }
 
   if (state.tray.every(p => !p)) {
     dealTray();
@@ -636,7 +717,7 @@ function checkGameOver() {
   state.ended = true;
   later(() => {
     ui.finalScore.textContent = state.score;
-    ui.overPlayer.textContent = state.name;
+    ui.overPlayer.textContent = `${state.name} • Seviye ${getDifficultyState().level}`;
     ui.newRecord.textContent = state.score >= state.best && state.score > 0 ? '🏆 Yeni Rekor!' : '';
     saveScore();
     renderLeader();
@@ -670,9 +751,15 @@ function animateStars() {
   addEventListener('resize', resize);
   frame();
 }
+
 ui.nameInput.addEventListener('keydown', event => { if (event.key === 'Enter') startGame(); });
-ui.promoInput.addEventListener('keydown', event => { if (event.key === 'Enter') applyPromoCode(); });
-ui.promoBtn.addEventListener('click', applyPromoCode);
+
+ui.promoInput.addEventListener('keydown', event => { if (event.key === 'Enter') applyPromoCode(ui.promoInput, ui.promoMsg, false); });
+ui.promoBtn.addEventListener('click', () => applyPromoCode(ui.promoInput, ui.promoMsg, false));
+
+ui.startPromoInput.addEventListener('keydown', event => { if (event.key === 'Enter') applyPromoCode(ui.startPromoInput, ui.startPromoMsg, true); });
+ui.startPromoBtn.addEventListener('click', () => applyPromoCode(ui.startPromoInput, ui.startPromoMsg, true));
+
 ui.nameInput.value = state.name;
 buildBoard();
 newGame();
@@ -682,9 +769,9 @@ void loadGlobal();
 setInterval(() => { if (!document.hidden) void loadGlobal(); }, 30000);
 
 ui.soundBtn.addEventListener('click', toggleSound);
-document.querySelector('.btn-new').addEventListener('click', newGame);
+document.querySelector('.btn-new').addEventListener('click', () => newGame(false));
 document.querySelector('#startScreen .btn-play').addEventListener('click', startGame);
-document.querySelector('#overlay .btn-play').addEventListener('click', newGame);
+document.querySelector('#overlay .btn-play').addEventListener('click', () => newGame(false));
 </script>
 </body>
 </html>
