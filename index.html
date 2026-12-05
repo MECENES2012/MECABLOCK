@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1a1b3a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>MECA BLOCK — Blok Yapboz Oyunu</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg1:#1a1b3a;--bg2:#0f1030;--accent:#ffd93d;--cell-empty:rgba(255,255,255,.07)}
+html{overscroll-behavior:none}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:linear-gradient(160deg,var(--bg1),var(--bg2));color:#fff;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;user-select:none;-webkit-user-select:none;overflow-x:hidden;touch-action:pan-y}
+#stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+.wrap{z-index:1;width:100%;max-width:480px;padding:10px 14px 30px;display:flex;flex-direction:column;align-items:center}
+header{width:100%;display:flex;align-items:center;justify-content:space-between;margin:6px 0 8px}
+.logo{font-size:24px;font-weight:900;letter-spacing:.5px}
+.logo span{color:var(--accent)}
+.logo small{display:block;font-size:10px;font-weight:700;opacity:.6;letter-spacing:3px}
+.scores{display:flex;gap:8px}
+.pill{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:6px 12px;text-align:center;min-width:72px}
+.pill b{font-size:18px;display:block}.pill i{font-style:normal;font-size:10px;opacity:.7;letter-spacing:1px}
+#playerBadge{font-size:12px;font-weight:700;opacity:.85;background:rgba(255,217,61,.15);border:1px solid rgba(255,217,61,.4);padding:4px 12px;border-radius:20px;margin-bottom:6px}
+#combo{height:26px;font-weight:800;color:var(--accent);font-size:18px;text-shadow:0 2px 12px rgba(255,217,61,.6);transition:transform .2s}
+#combo.pop{transform:scale(1.3)}
+#board-wrap{position:relative;width:min(92vw,400px);aspect-ratio:1}
+#board{width:100%;height:100%;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);gap:5px;background:rgba(0,0,0,.35);padding:10px;border-radius:18px;border:1px solid rgba(255,255,255,.1);box-shadow:0 10px 40px rgba(0,0,0,.5);touch-action:none}
+.cell{background:var(--cell-empty);border-radius:6px;transition:background .12s,transform .12s}
+.cell.filled{box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),inset 0 2px 0 rgba(255,255,255,.25)}
+.cell.preview-ok{background:rgba(255,255,255,.35)!important}
+.cell.preview-bad{background:rgba(255,80,80,.4)!important}
+.cell.clearing{animation:pop .35s ease forwards}
+@keyframes pop{40%{transform:scale(1.2);filter:brightness(1.8)}100%{transform:scale(0);opacity:0}}
+#tray{display:flex;justify-content:space-around;align-items:flex-end;width:min(92vw,400px);min-height:118px;margin-top:12px;gap:8px}
+.piece-slot{flex:1;display:flex;justify-content:center;align-items:center;min-height:108px;background:rgba(255,255,255,.05);border-radius:14px;border:1px dashed rgba(255,255,255,.15)}
+.piece{display:grid;gap:3px;cursor:grab;padding:10px;touch-action:none}
+.piece.used{visibility:hidden}
+.piece.dim{opacity:.35;filter:grayscale(1)}
+.pcell{width:22px;height:22px;border-radius:5px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.3)}
+.pcell.empty{background:transparent;box-shadow:none}
+#drag-layer{position:fixed;z-index:50;pointer-events:none;display:none;filter:drop-shadow(0 8px 16px rgba(0,0,0,.6))}
+.btns{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;justify-content:center}
+button{border:none;border-radius:12px;padding:12px 22px;font-weight:800;font-size:15px;cursor:pointer;touch-action:manipulation}
+.btn-new{background:var(--accent);color:#222}
+.btn-ghost{background:rgba(255,255,255,.15);color:#fff}
+
+/* Kod Uygula Kutusu */
+.promo-box{width:min(92vw,400px);margin-top:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.promo-row{display:flex;gap:8px}
+#promoInput{flex:1;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.35);color:#fff;font-size:14px;font-weight:700;text-transform:uppercase;outline:none}
+#promoInput:focus{border-color:var(--accent)}
+.btn-promo{background:linear-gradient(135deg,#6bcb77,#38b000);color:#fff;padding:10px 16px;font-size:14px;border-radius:10px;white-space:nowrap}
+#promoMsg{font-size:12px;font-weight:700;min-height:16px;text-align:center}
+
+.hint{margin-top:10px;font-size:12px;opacity:.6;text-align:center;line-height:1.6}
+/* Skor tablosu */
+#board-leader{width:min(92vw,400px);margin-top:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px 16px}
+#board-leader h3{font-size:14px;letter-spacing:1px;margin-bottom:8px}
+#board-leader ol{list-style:none}
+#board-leader li{display:flex;justify-content:space-between;padding:7px 10px;border-radius:10px;font-size:14px;font-weight:600}
+#board-leader li:nth-child(odd){background:rgba(255,255,255,.05)}
+#board-leader li.me{outline:2px solid var(--accent)}
+#board-leader .empty-msg{opacity:.55;font-size:13px;text-align:center;padding:8px}
+/* Overlay / başlangıç */
+#overlay,#startScreen{position:fixed;inset:0;background:rgba(10,10,30,.88);backdrop-filter:blur(8px);display:none;z-index:100;justify-content:center;align-items:center;padding:16px;overflow-y:auto}
+#overlay.show,#startScreen.show{display:flex}
+.card{background:#23244f;border-radius:22px;padding:28px 24px;text-align:center;max-width:340px;width:100%;border:1px solid rgba(255,255,255,.15);box-shadow:0 20px 60px rgba(0,0,0,.6);animation:up .3s ease;max-height:92dvh;overflow-y:auto}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.mega-logo{font-size:44px;font-weight:900;line-height:1}
+.mega-logo span{color:var(--accent);text-shadow:0 0 30px rgba(255,217,61,.6)}
+.mega-sub{letter-spacing:6px;font-size:12px;opacity:.65;font-weight:700;margin:4px 0 12px}
+.blocks-row{display:flex;gap:5px;justify-content:center;margin:10px 0 14px}
+.bdemo{width:26px;height:26px;border-radius:6px;animation:bounce 1.2s infinite}
+.bdemo:nth-child(2){animation-delay:.15s}.bdemo:nth-child(3){animation-delay:.3s}.bdemo:nth-child(4){animation-delay:.45s}.bdemo:nth-child(5){animation-delay:.6s}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.card p{opacity:.75;margin-bottom:8px;font-size:14px}
+.card .big{font-size:46px;font-weight:900;color:var(--accent);margin:8px 0}
+#nameInput{width:100%;padding:13px 14px;border-radius:12px;border:2px solid rgba(255,255,255,.2);background:rgba(0,0,0,.3);color:#fff;font-size:16px;font-weight:700;text-align:center;margin:8px 0 10px;outline:none}
+#nameInput:focus{border-color:var(--accent)}
+.btn-play{width:100%;background:linear-gradient(135deg,#ffd93d,#ff9f1c);color:#222;font-size:18px;padding:14px;margin-top:4px;box-shadow:0 6px 20px rgba(255,217,61,.4)}
+.mini-leader{text-align:left;margin-top:12px;background:rgba(0,0,0,.25);border-radius:12px;padding:10px 12px;max-height:150px;overflow-y:auto}
+.mini-leader h4{font-size:12px;letter-spacing:1px;opacity:.7;margin-bottom:6px}
+.mini-leader div{display:flex;justify-content:space-between;font-size:13px;font-weight:600;padding:3px 0}
+#float-score{position:fixed;z-index:60;font-weight:900;color:var(--accent);pointer-events:none;animation:floatUp 1s ease forwards;font-size:24px;text-shadow:0 2px 10px #000}
+@keyframes floatUp{to{transform:translateY(-60px);opacity:0}}
+@media(max-width:380px){.pcell{width:18px;height:18px}.mega-logo{font-size:36px}}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="wrap">
+<header>
+<div class="logo">MECA<span>BLOCK</span><small>BLOK YAPBOZ</small></div>
+<div class="scores"><div class="pill"><b id="score">0</b><i>SKOR</i></div><div class="pill"><b id="best">0</b><i>REKOR</i></div></div>
+</header>
+<div id="playerBadge">👤 Oyuncu</div>
+<div id="combo"></div>
+<div id="board-wrap"><div id="board"></div></div>
+<div id="tray"></div>
+
+<!-- KOD UYGULA BÖLÜMÜ -->
+<div class="promo-box">
+  <div class="promo-row">
+    <input id="promoInput" maxlength="20" placeholder="🎁 Hediye kodunu buraya yaz...">
+    <button class="btn-promo" id="promoBtn">Kod Uygula</button>
+  </div>
+  <div id="promoMsg"></div>
+</div>
+
+<div class="btns">
+<button class="btn-new">🔄 Yeni Oyun</button>
+<button class="btn-ghost" id="soundBtn">🔊 Ses</button>
+</div>
+<div id="board-leader">
+<h3>🏆 SKOR TABLOSU <span style="opacity:.55;font-weight:400">(bu cihaz)</span></h3>
+<ol id="leaderList"></ol>
+</div>
+<div class="hint">📱 Parçaya <b>tek dokun</b> veya sürükle bırak. Satırı doldur, patlat!<br>⚠️ 3 blok da sığmazsa oyun biter — yerini dikkatli seç!</div>
+</div>
+<div id="drag-layer"></div>
+
+<!-- BAŞLANGIÇ EKRANI -->
+<div id="startScreen" class="show"><div class="card">
+<div class="mega-logo">MECA<span>BLOCK</span></div>
+<div class="mega-sub">BLOK YAPBOZ OYUNU</div>
+<div class="blocks-row">
+<div class="bdemo" style="background:#ff6b6b"></div><div class="bdemo" style="background:#ffd93d"></div><div class="bdemo" style="background:#6bcb77"></div><div class="bdemo" style="background:#4d96ff"></div><div class="bdemo" style="background:#9b5de5"></div>
+</div>
+<p>8×8 tahtaya parçaları yerleştir,<br>satırları patlat, rekora koş! 🎯</p>
+<input id="nameInput" maxlength="12" placeholder="Adını yaz (örn: MECA)">
+<button class="btn-play">▶ OYNA</button>
+<div class="mini-leader"><h4>🏆 EN İYİ SKORLAR</h4><div id="startLeader">Henüz skor yok — ilk sen ol!</div></div>
+</div></div>
+
+<!-- OYUN SONU -->
+<div id="overlay"><div class="card">
+<h2>💥 Oyun Bitti!</h2><p id="overPlayer"></p>
+<div class="big" id="finalScore">0</div>
+<p id="newRecord" style="color:#ffd93d;font-weight:800"></p>
+<div class="mini-leader"><h4>🏆 SKOR TABLOSU</h4><div id="overLeader"></div></div>
+<button class="btn-play">▶ Tekrar Oyna</button>
+</div></div>
+
+<script>
+'use strict';
+
+const SIZE = 8;
+const COLORS = ['#ff6b6b', '#ffa502', '#ffd93d', '#6bcb77', '#4d96ff', '#9b5de5', '#f15bb5', '#00d2d3', '#ff9f1c'];
+
+// Dengeli / Zorlaştırılmış Parça Havuzu: büyük kareler, L bloklar, T bloklar, Z/S şekilleri ve 5'li çubuklar dahil
+const SHAPES = [
+  [[1]], [[1,1]], [[1],[1]], [[1,1,1]], [[1],[1],[1]],
+  [[1,1],[1,1]], [[1,1,1,1]], [[1],[1],[1],[1]],
+  [[1,1,1],[1,0,0]], [[1,1,1],[0,0,1]], [[1,0,0],[1,1,1]], [[0,0,1],[1,1,1]],
+  [[1,1,0],[0,1,1]], [[0,1,1],[1,1,0]], [[1,0],[1,1],[0,1]], [[0,1],[1,1],[1,0]],
+  [[1,1,1],[0,1,0]], [[0,1,0],[1,1,1]], [[1,0],[1,1],[1,0]], [[0,1],[1,1],[0,1]],
+  [[1,1,1,1,1]], [[1],[1],[1],[1],[1]], [[1,1,1],[1,1,1],[1,1,1]],
+  [[1,1],[1,1],[1,1]], [[1,1,1],[1,1,1]], [[0,1,0],[1,1,1],[0,1,0]],
+  [[1,0,0],[1,0,0],[1,1,1]], [[0,0,1],[0,0,1],[1,1,1]],
+  [[1,1,1],[1,0,0],[1,0,0]], [[1,1,1],[0,0,1],[0,0,1]],
+  [[1,1],[1,0]], [[1,1],[0,1]], [[1,0],[1,1]], [[0,1],[1,1]]
+];
+
+// Hediye Kodları
+const PROMO_CODES = {
+  'ENESBLOCK': 1000,
+  'MECABLOCK': 1000,
+  '51004546162': 15000
+};
+
+const GLOBAL_URL = 'https://jsonblob.com/api/jsonBlob/01a245c1-016c-7ddf-8712-92d04360da75';
+
+function emptyBoard() {
+  return Array.from({length: SIZE}, () => Array(SIZE).fill(null));
+}
+function shapeCells(shape) {
+  return shape.flatMap((row, r) => row.flatMap((value, c) => value ? [[r, c]] : []));
+}
+function dimensions(piece) {
+  return {rows: piece.shape.length, cols: Math.max(...piece.shape.map(row => row.length))};
+}
+function inside(r, c) {
+  return r >= 0 && r < SIZE && c >= 0 && c < SIZE;
+}
+function canPlace(board, piece, r, c) {
+  return shapeCells(piece.shape).every(([dr, dc]) => inside(r + dr, c + dc) && !board[r + dr][c + dc]);
+}
+function* placements(board, piece) {
+  const {rows, cols} = dimensions(piece);
+  for (let r = 1 - rows; r < SIZE; r++) {
+    for (let c = 1 - cols; c < SIZE; c++) {
+      if (canPlace(board, piece, r, c)) yield {r, c};
+    }
+  }
+}
+function hasSpace(board, piece) {
+  return !placements(board, piece).next().done;
+}
+function fullLines(board) {
+  const rows = [], cols = [];
+  for (let i = 0; i < SIZE; i++) {
+    if (board[i].every(Boolean)) rows.push(i);
+    if (board.every(row => row[i])) cols.push(i);
+  }
+  const cells = new Set();
+  for (const r of rows) for (let c = 0; c < SIZE; c++) cells.add(r * SIZE + c);
+  for (const c of cols) for (let r = 0; r < SIZE; r++) cells.add(r * SIZE + c);
+  return {rows, cols, cells, total: rows.length + cols.length};
+}
+function linePoints(lines, combo) {
+  return lines.cells.size * 10 + (lines.total > 1 ? lines.total * 50 : 0) + (combo > 1 ? combo * 30 : 0);
+}
+function nearestAnchor(board, piece, point) {
+  if (!point) return null;
+  const {rows, cols} = dimensions(piece);
+  let best = null, distance = Infinity;
+  for (const anchor of placements(board, piece)) {
+    const d = (anchor.r + (rows - 1) / 2 - point.r) ** 2 + (anchor.c + (cols - 1) / 2 - point.c) ** 2;
+    if (d < distance) { distance = d; best = anchor; }
+  }
+  return distance <= 9 ? best : null;
+}
+function bestAnchor(board, piece) {
+  let best = null, bestValue = -Infinity;
+  const cells = shapeCells(piece.shape);
+  for (const anchor of placements(board, piece)) {
+    const copy = board.map(row => row.slice());
+    let neighbours = 0;
+    for (const [dr, dc] of cells) {
+      const r = anchor.r + dr, c = anchor.c + dc;
+      copy[r][c] = 1;
+      for (const [nr, nc] of [[r+1,c], [r-1,c], [r,c+1], [r,c-1]]) {
+        if (inside(nr, nc) && board[nr][nc]) neighbours++;
+      }
+    }
+    const value = fullLines(copy).total * 50 + neighbours;
+    if (value > bestValue) { bestValue = value; best = anchor; }
+  }
+  return best;
+}
+function normalizeScores(value) {
+  if (!Array.isArray(value)) return [];
+  return value.filter(item => item && typeof item.name === 'string' && Number.isFinite(item.score) && item.score >= 0)
+    .map(item => ({name: item.name, score: item.score, date: item.date, ts: item.ts}))
+    .sort((a, b) => b.score - a.score);
+}
+
+const ui = Object.fromEntries([
+  'board', 'tray', 'drag-layer', 'score', 'best', 'combo', 'playerBadge',
+  'nameInput', 'startScreen', 'overlay', 'finalScore', 'overPlayer',
+  'newRecord', 'leaderList', 'startLeader', 'overLeader', 'soundBtn',
+  'promoInput', 'promoBtn', 'promoMsg'
+].map(id => [id, document.getElementById(id)]));
+
+const storage = {
+  read(key, fallback) {
+    try { return localStorage.getItem('mecablock_' + key) ?? fallback; }
+    catch { return fallback; }
+  },
+  write(key, value) {
+    try { localStorage.setItem('mecablock_' + key, value); } catch {}
+  }
+};
+
+let savedScores;
+try { savedScores = normalizeScores(JSON.parse(storage.read('scores', '[]'))); }
+catch { savedScores = []; }
+
+const state = {
+  board: emptyBoard(), tray: [], score: 0, combo: 0,
+  best: Number(storage.read('best', 0)) || 0,
+  name: storage.read('name', ''), localScores: savedScores,
+  globalScores: [], globalReady: false, sound: true, audio: null,
+  drag: null, busy: false, ended: false, started: false,
+  usedCodes: new Set(),
+  timers: new Set()
+};
+
+function later(action, delay) {
+  const timer = setTimeout(() => { state.timers.delete(timer); action(); }, delay);
+  state.timers.add(timer);
+}
+function beep(frequency, duration = 0.12, type = 'square', volume = 0.08) {
+  if (!state.sound) return;
+  try {
+    state.audio ||= new (window.AudioContext || window.webkitAudioContext)();
+    const oscillator = state.audio.createOscillator(), gain = state.audio.createGain();
+    oscillator.type = type;
+    oscillator.frequency.value = frequency;
+    gain.gain.value = volume;
+    oscillator.connect(gain);
+    gain.connect(state.audio.destination);
+    oscillator.start();
+    gain.gain.exponentialRampToValueAtTime(0.001, state.audio.currentTime + duration);
+    oscillator.stop(state.audio.currentTime + duration);
+  } catch {}
+}
+function toggleSound() {
+  state.sound = !state.sound;
+  ui.soundBtn.textContent = state.sound ? '🔊 Ses' : '🔇 Sessiz';
+}
+function updateScore() {
+  if (state.score > state.best) {
+    state.best = state.score;
+    storage.write('best', state.best);
+  }
+  ui.score.textContent = state.score;
+  ui.best.textContent = state.best;
+}
+
+// Kod Uygula Fonksiyonu
+function applyPromoCode() {
+  const raw = ui.promoInput.value.trim().toUpperCase();
+  if (!raw) {
+    ui.promoMsg.style.color = '#ffd93d';
+    ui.promoMsg.textContent = 'Lütfen bir kod gir!';
+    return;
+  }
+  if (state.usedCodes.has(raw)) {
+    ui.promoMsg.style.color = '#ff6b6b';
+    ui.promoMsg.textContent = 'Bu kodu bu oyunda zaten kullandın!';
+    beep(150, 0.15, 'sawtooth', 0.06);
+    return;
+  }
+  if (Object.prototype.hasOwnProperty.call(PROMO_CODES, raw)) {
+    const bonus = PROMO_CODES[raw];
+    state.usedCodes.add(raw);
+    state.score += bonus;
+    updateScore();
+    saveScore();
+    ui.promoInput.value = '';
+    ui.promoMsg.style.color = '#6bcb77';
+    ui.promoMsg.textContent = `🎉 Harika! ${raw} kodu ile +${bonus.toLocaleString('tr-TR')} skor eklendi!`;
+    floatText('+' + bonus);
+    beep(600, 0.15);
+    later(() => beep(900, 0.25), 130);
+  } else {
+    ui.promoMsg.style.color = '#ff6b6b';
+    ui.promoMsg.textContent = '❌ Geçersiz kod!';
+    beep(150, 0.15, 'sawtooth', 0.06);
+  }
+}
+
+function renderScoreList(target, scores, limit, numbered = false) {
+  target.replaceChildren();
+  if (!scores.length) {
+    target.textContent = 'Henüz skor yok — ilk sen ol!';
+    return;
+  }
+  scores.slice(0, limit).forEach((entry, index) => {
+    const row = document.createElement(numbered ? 'li' : 'div');
+    const name = document.createElement('span'), score = document.createElement('span');
+    name.textContent = `${index + 1}. ${entry.name}`;
+    score.textContent = entry.score;
+    row.append(name, score);
+    if (numbered && entry.name === state.name && entry.score === state.best) row.classList.add('me');
+    target.appendChild(row);
+  });
+}
+function renderLeader() {
+  const online = state.globalReady && state.globalScores.length > 0;
+  const scores = online ? state.globalScores : state.localScores;
+  document.querySelector('#board-leader h3').textContent = `🏆 SKOR TABLOSU (${online ? 'herkes — online' : 'bu cihaz'})`;
+  renderScoreList(ui.leaderList, scores, 10, true);
+  renderScoreList(ui.startLeader, scores, 5);
+  renderScoreList(ui.overLeader, state.localScores, 5);
+}
+async function fetchGlobal() {
+  try {
+    const response = await fetch(GLOBAL_URL, {cache: 'no-store'});
+    return response.ok ? normalizeScores(await response.json()) : null;
+  } catch { return null; }
+}
+async function loadGlobal() {
+  const scores = await fetchGlobal();
+  if (scores !== null) {
+    state.globalScores = scores.slice(0, 10);
+    state.globalReady = true;
+    renderLeader();
+  }
+}
+async function pushGlobal(entry) {
+  try {
+    const previous = await fetchGlobal();
+    if (previous === null) return;
+    const scores = normalizeScores([...previous, {...entry, ts: Date.now()}]).slice(0, 20);
+    const response = await fetch(GLOBAL_URL, {
+      method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(scores)
+    });
+    if (!response.ok) return;
+    state.globalScores = scores.slice(0, 10);
+    state.globalReady = true;
+    renderLeader();
+  } catch {}
+}
+function saveScore() {
+  if (state.score <= 0) return;
+  const entry = {name: state.name || 'Oyuncu', score: state.score, date: new Date().toLocaleDateString('tr-TR')};
+  state.localScores = normalizeScores([...state.localScores, entry]).slice(0, 10);
+  storage.write('scores', JSON.stringify(state.localScores));
+  renderLeader();
+  void pushGlobal(entry);
+}
+function startGame() {
+  state.name = ui.nameInput.value.trim() || 'Oyuncu';
+  storage.write('name', state.name);
+  ui.startScreen.classList.remove('show');
+  state.started = true;
+  newGame();
+}
+function newGame() {
+  for (const timer of state.timers) clearTimeout(timer);
+  state.timers.clear();
+  cancelDrag();
+  state.board = emptyBoard();
+  state.score = state.combo = 0;
+  state.busy = state.ended = false;
+  state.usedCodes.clear();
+  ui.promoMsg.textContent = '';
+  ui.promoInput.value = '';
+  ui.overlay.classList.remove('show');
+  ui.combo.textContent = '';
+  ui.playerBadge.textContent = '👤 ' + (state.name || 'Oyuncu');
+  document.querySelectorAll('.float-score').forEach(element => element.remove());
+  updateScore();
+  paintBoard();
+  dealTray();
+}
+function buildBoard() {
+  for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    cell.dataset.r = r;
+    cell.dataset.c = c;
+    ui.board.appendChild(cell);
+  }
+}
+function paintBoard() {
+  Array.from(ui.board.children).forEach((cell, index) => {
+    const value = state.board[Math.floor(index / SIZE)][index % SIZE];
+    cell.className = 'cell' + (value ? ' filled' : '');
+    cell.style.background = value || '';
+  });
+}
+
+// Zorlaştırılmış rastgele parça üretimi: tüm büyük ve karmaşık şekiller dengeli şekilde gelir
+function randomPiece() {
+  // Skor arttıkça büyük ve zor şekillerin gelme ihtimali de artar
+  const hardBias = Math.min(0.65, 0.35 + state.score / 8000);
+  const largeShapes = SHAPES.filter(s => shapeCells(s).length >= 4);
+  const pool = Math.random() < hardBias ? largeShapes : SHAPES;
+  return {
+    shape: pool[Math.floor(Math.random() * pool.length)],
+    color: COLORS[Math.floor(Math.random() * COLORS.length)]
+  };
+}
+
+function dealTray() {
+  state.tray = Array.from({length: 3}, randomPiece);
+  // En az 1 tanesinin sığma ihtimali olsun ama diğer 2'si tamamen zorlu gelebilsin
+  if (!state.tray.some(p => hasSpace(state.board, p))) {
+    const fitting = SHAPES.filter(s => hasSpace(state.board, {shape: s}));
+    if (fitting.length > 0) {
+      state.tray[Math.floor(Math.random() * 3)] = {
+        shape: fitting[Math.floor(Math.random() * fitting.length)],
+        color: COLORS[Math.floor(Math.random() * COLORS.length)]
+      };
+    }
+  }
+  renderTray();
+}
+
+function pieceElement(piece, cellSize) {
+  const element = document.createElement('div');
+  element.className = 'piece';
+  element.style.gridTemplateColumns = `repeat(${dimensions(piece).cols}, auto)`;
+  if (cellSize) { element.style.padding = '0'; element.style.gap = '5px'; }
+  for (const row of piece.shape) for (const value of row) {
+    const cell = document.createElement('div');
+    cell.className = 'pcell' + (value ? '' : ' empty');
+    if (value) cell.style.background = piece.color;
+    if (cellSize) cell.style.width = cell.style.height = cellSize + 'px';
+    element.appendChild(cell);
+  }
+  return element;
+}
+
+function renderTray() {
+  ui.tray.replaceChildren();
+  state.tray.forEach((piece, index) => {
+    const slot = document.createElement('div');
+    slot.className = 'piece-slot';
+    ui.tray.appendChild(slot);
+    if (!piece) return;
+    const element = pieceElement(piece);
+    if (!hasSpace(state.board, piece)) element.classList.add('dim');
+    slot.appendChild(element);
+    attachDrag(element, piece, index);
+  });
+  checkGameOver();
+}
+
+function attachDrag(element, piece, index) {
+  element.addEventListener('pointerdown', event => {
+    if (state.busy || state.ended || !state.started || state.drag) return;
+    event.preventDefault();
+    try { element.setPointerCapture(event.pointerId); } catch {}
+    state.drag = {piece, index, pointerId: event.pointerId, x: event.clientX, y: event.clientY, time: Date.now()};
+    const cellSize = ui.board.children[0].getBoundingClientRect().width + 5;
+    ui['drag-layer'].replaceChildren(pieceElement(piece, cellSize));
+    ui['drag-layer'].style.display = 'block';
+    moveDrag(event);
+  });
+  const active = event => state.drag && state.drag.index === index && state.drag.pointerId === event.pointerId;
+  element.addEventListener('pointermove', event => {
+    if (active(event)) { moveDrag(event); previewAt(event); }
+  });
+  element.addEventListener('pointerup', event => {
+    if (!active(event)) return;
+    const drag = state.drag;
+    const tap = Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 12 && Date.now() - drag.time < 500;
+    const anchor = tap ? bestAnchor(state.board, piece) : nearestAnchor(state.board, piece, cellFromPoint(event));
+    cancelDrag();
+    commitMove(index, anchor);
+  });
+  element.addEventListener('pointercancel', event => { if (active(event)) cancelDrag(); });
+}
+function moveDrag(event) {
+  const {rows, cols} = dimensions(state.drag.piece);
+  const step = ui.board.children[0].getBoundingClientRect().width + 5;
+  ui['drag-layer'].style.left = event.clientX - cols * step / 2 + 'px';
+  ui['drag-layer'].style.top = event.clientY - rows * step / 2 - 20 + 'px';
+}
+function cellFromPoint(event) {
+  const cell = document.elementsFromPoint(event.clientX, event.clientY)
+    .find(element => element.classList.contains('cell') && element.parentElement === ui.board);
+  return cell ? {r: Number(cell.dataset.r), c: Number(cell.dataset.c)} : null;
+}
+function clearPreview() {
+  for (const cell of ui.board.children) cell.classList.remove('preview-ok', 'preview-bad');
+}
+function cancelDrag() {
+  state.drag = null;
+  ui['drag-layer'].style.display = 'none';
+  clearPreview();
+}
+function previewAt(event) {
+  clearPreview();
+  const piece = state.drag.piece, point = cellFromPoint(event);
+  if (!point) return;
+  const anchor = nearestAnchor(state.board, piece, point);
+  const {rows, cols} = dimensions(piece);
+  const show = anchor || {r: point.r - Math.floor(rows / 2), c: point.c - Math.floor(cols / 2)};
+  for (const [dr, dc] of shapeCells(piece.shape)) {
+    const r = show.r + dr, c = show.c + dc;
+    if (inside(r, c)) ui.board.children[r * SIZE + c].classList.add(anchor ? 'preview-ok' : 'preview-bad');
+  }
+}
+
+function commitMove(index, anchor) {
+  const piece = state.tray[index];
+  if (state.busy || state.ended || !piece) return;
+  if (!anchor || !canPlace(state.board, piece, anchor.r, anchor.c)) {
+    beep(150, 0.15, 'sawtooth', 0.05);
+    return;
+  }
+  state.busy = true;
+  const cells = shapeCells(piece.shape);
+  for (const [dr, dc] of cells) state.board[anchor.r + dr][anchor.c + dc] = piece.color;
+  state.score += cells.length;
+  state.tray[index] = null;
+  updateScore();
+  paintBoard();
+  beep(300, 0.1);
+
+  if (state.tray.every(p => !p)) {
+    dealTray();
+  } else {
+    renderTray();
+  }
+  later(clearLines, 120);
+}
+
+function finishMove() {
+  state.busy = false;
+  renderTray();
+}
+
+function clearLines() {
+  const lines = fullLines(state.board);
+  if (!lines.total) {
+    state.combo = 0;
+    ui.combo.textContent = '';
+    finishMove();
+    return;
+  }
+  for (const index of lines.cells) ui.board.children[index].classList.add('clearing');
+  state.combo++;
+  const gained = linePoints(lines, state.combo);
+  beep(500 + lines.total * 100, 0.2);
+  later(() => beep(700 + lines.total * 100, 0.25), 120);
+  later(() => {
+    for (const index of lines.cells) state.board[Math.floor(index / SIZE)][index % SIZE] = null;
+    state.score += gained;
+    updateScore();
+    paintBoard();
+    floatText('+' + gained);
+    if (state.combo > 1 || lines.total > 1) {
+      ui.combo.textContent = lines.total > 2 ? `MÜKEMMEL +${gained}` : state.combo > 1 ? `KOMBO x${state.combo}` : `+${gained}`;
+      ui.combo.classList.remove('pop');
+      void ui.combo.offsetWidth;
+      ui.combo.classList.add('pop');
+    }
+    finishMove();
+  }, 300);
+}
+
+function floatText(text) {
+  const element = document.createElement('div');
+  element.id = 'float-score';
+  element.className = 'float-score';
+  element.textContent = text;
+  element.style.left = '50%';
+  element.style.top = '30%';
+  element.style.transform = 'translateX(-50%)';
+  document.body.appendChild(element);
+  later(() => element.remove(), 1000);
+}
+
+function checkGameOver() {
+  if (!state.started || state.busy || state.ended) return;
+  const remaining = state.tray.filter(Boolean);
+  if (!remaining.length || remaining.some(piece => hasSpace(state.board, piece))) return;
+  state.ended = true;
+  later(() => {
+    ui.finalScore.textContent = state.score;
+    ui.overPlayer.textContent = state.name;
+    ui.newRecord.textContent = state.score >= state.best && state.score > 0 ? '🏆 Yeni Rekor!' : '';
+    saveScore();
+    renderLeader();
+    ui.overlay.classList.add('show');
+    beep(200, 0.4, 'sawtooth', 0.08);
+  }, 600);
+}
+
+function animateStars() {
+  const canvas = document.getElementById('stars'), context = canvas.getContext('2d');
+  if (!context) return;
+  let stars = [];
+  function resize() {
+    canvas.width = innerWidth;
+    canvas.height = innerHeight;
+    stars = Array.from({length: 80}, () => ({x: Math.random() * canvas.width, y: Math.random() * canvas.height, r: Math.random() * 2 + 0.5, v: Math.random() * 0.4 + 0.1}));
+  }
+  function frame() {
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.fillStyle = 'rgba(255,255,255,.5)';
+    for (const star of stars) {
+      star.y += star.v;
+      if (star.y > canvas.height) star.y = 0;
+      context.beginPath();
+      context.arc(star.x, star.y, star.r, 0, 7);
+      context.fill();
+    }
+    requestAnimationFrame(frame);
+  }
+  resize();
+  addEventListener('resize', resize);
+  frame();
+}
+ui.nameInput.addEventListener('keydown', event => { if (event.key === 'Enter') startGame(); });
+ui.promoInput.addEventListener('keydown', event => { if (event.key === 'Enter') applyPromoCode(); });
+ui.promoBtn.addEventListener('click', applyPromoCode);
+ui.nameInput.value = state.name;
+buildBoard();
+newGame();
+renderLeader();
+animateStars();
+void loadGlobal();
+setInterval(() => { if (!document.hidden) void loadGlobal(); }, 30000);
+
+ui.soundBtn.addEventListener('click', toggleSound);
+document.querySelector('.btn-new').addEventListener('click', newGame);
+document.querySelector('#startScreen .btn-play').addEventListener('click', startGame);
+document.querySelector('#overlay .btn-play').addEventListener('click', newGame);
+</script>
+</body>
+</html>
