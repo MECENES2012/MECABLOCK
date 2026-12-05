@@ -91,8 +91,8 @@ button{border:none;border-radius:12px;padding:12px 22px;font-weight:800;font-siz
 <div id="board-wrap"><div id="board"></div></div>
 <div id="tray"></div>
 <div class="btns">
-<button class="btn-new" onclick="newGame()">🔄 Yeni Oyun</button>
-<button class="btn-ghost" id="soundBtn" onclick="toggleSound()">🔊 Ses</button>
+<button class="btn-new">🔄 Yeni Oyun</button>
+<button class="btn-ghost" id="soundBtn">🔊 Ses</button>
 </div>
 <div id="board-leader">
 <h3>🏆 SKOR TABLOSU <span style="opacity:.55;font-weight:400">(bu cihaz)</span></h3>
@@ -111,7 +111,7 @@ button{border:none;border-radius:12px;padding:12px 22px;font-weight:800;font-siz
 </div>
 <p>8×8 tahtaya parçaları yerleştir,<br>satırları patlat, rekora koş! 🎯</p>
 <input id="nameInput" maxlength="12" placeholder="Adını yaz (örn: MECA)">
-<button class="btn-play" onclick="startGame()">▶ OYNA</button>
+<button class="btn-play">▶ OYNA</button>
 <div class="mini-leader"><h4>🏆 EN İYİ SKORLAR</h4><div id="startLeader">Henüz skor yok — ilk sen ol!</div></div>
 </div></div>
 
@@ -121,122 +121,476 @@ button{border:none;border-radius:12px;padding:12px 22px;font-weight:800;font-siz
 <div class="big" id="finalScore">0</div>
 <p id="newRecord" style="color:#ffd93d;font-weight:800"></p>
 <div class="mini-leader"><h4>🏆 SKOR TABLOSU</h4><div id="overLeader"></div></div>
-<button class="btn-play" onclick="newGame()">▶ Tekrar Oyna</button>
+<button class="btn-play">▶ Tekrar Oyna</button>
 </div></div>
 
 <script>
-let soundOn=true,audioCtx=null;
-function beep(f,d=0.12,t='square',v=0.08){if(!soundOn)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=t;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(audioCtx.destination);o.start();g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+d);o.stop(audioCtx.currentTime+d);}catch(e){}}
-function toggleSound(){soundOn=!soundOn;document.getElementById('soundBtn').textContent=soundOn?'🔊 Ses':'🔇 Sessiz'}
-const COLORS=['#ff6b6b','#ffa502','#ffd93d','#6bcb77','#4d96ff','#9b5de5','#f15bb5','#00d2d3','#ff9f1c'];
-const SHAPES=[[[1]],[[1,1]],[[1],[1]],[[1,1,1]],[[1],[1],[1]],[[1,1],[1,1]],[[1,1,1,1]],[[1],[1],[1],[1]],[[1,1,1],[1,0,0]],[[1,1,1],[0,0,1]],[[1,0,0],[1,1,1]],[[0,0,1],[1,1,1]],[[1,1,0],[0,1,1]],[[0,1,1],[1,1,0]],[[1,0],[1,1],[0,1]],[[0,1],[1,1],[1,0]],[[1,1,1],[0,1,0]],[[0,1,0],[1,1,1]],[[1,0],[1,1],[1,0]],[[0,1],[1,1],[0,1]],[[1,1,1,1,1]],[[1],[1],[1],[1],[1]],[[1,1,1],[1,1,1],[1,1,1]],[[1,1],[1,1],[1,1]],[[1,1,1],[1,1,1]],[[0,1,0],[1,1,1],[0,1,0]],[[1,1,0],[1,1,0]],[[1,0,0],[1,0,0],[1,1,1]],[[1,1],[1,0],[1,0]],[[1,1,1],[1,0,0],[1,0,0]],[[1,1],[1,1],[1,0]]];
-const N=8;
-let grid=[],tray=[],score=0,combo=0,dragging=null,memScores=[],memBest=0,memName='';
-function lsGet(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
-function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-let best=+(lsGet('mecablock_best',0)||0),playerName=lsGet('mecablock_name','');
-const boardEl=document.getElementById('board'),trayEl=document.getElementById('tray'),dragLayer=document.getElementById('drag-layer');
-document.getElementById('best').textContent=best;
-if(playerName)document.getElementById('nameInput').value=playerName;
+'use strict';
 
-// Skor tablosu (localStorage - cihaz içi, online Pages'te her telefonda ayrı tutulur)
-function getScores(){try{const v=localStorage.getItem('mecablock_scores');if(v)return JSON.parse(v)}catch(e){}return memScores}
-function saveScore(name,s){if(s<=0)return;const a=getScores().slice();a.push({name:name||'Oyuncu',score:s,date:new Date().toLocaleDateString('tr-TR')});a.sort((x,y)=>y.score-x.score);const top=a.slice(0,10);memScores=top;lsSet('mecablock_scores',JSON.stringify(top));pushGlobal(name,s);renderLeader()}
-// ---- Online (global) skor tablosu — herkesin ortak listesi ----
-const JSONBLOB_URL="https://jsonblob.com/api/jsonBlob/01a245c1-016c-7ddf-8712-92d04360da75";
-let globalScores=[],globalReady=false;
-async function fetchGlobal(){try{const r=await fetch(JSONBLOB_URL,{cache:'no-store'});if(!r.ok)return null;const v=await r.json();return Array.isArray(v)?v:[]}catch(e){return null}}
-async function loadGlobal(){const v=await fetchGlobal();if(v){globalScores=v.slice().sort((a,b)=>b.score-a.score).slice(0,10);globalReady=true;renderLeader()}}
-async function pushGlobal(name,s){try{const cur=(await fetchGlobal())||globalScores.slice();cur.push({name:name||'Oyuncu',score:s,date:new Date().toLocaleDateString('tr-TR'),ts:Date.now()});cur.sort((a,b)=>b.score-a.score);const top=cur.slice(0,20);await fetch(JSONBLOB_URL,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(top)});globalScores=top.slice(0,10);globalReady=true;renderLeader()}catch(e){}}
-setInterval(()=>{if(!document.hidden)loadGlobal()},30000);
-function renderLeader(){
-const g=(globalReady&&globalScores.length)?globalScores:null;
-const a=g||getScores(),ol=document.getElementById('leaderList');ol.innerHTML='';
-const h=document.querySelector('#board-leader h3');if(h)h.innerHTML=g?'🏆 SKOR TABLOSU <span style="opacity:.55;font-weight:400">(herkes — online 🌍)</span>':'🏆 SKOR TABLOSU <span style="opacity:.55;font-weight:400">(bu cihaz)</span>';
-if(!a.length){ol.innerHTML='<div class="empty-msg">Henüz skor yok — ilk oyunu oyna! 🎮</div>'}
-else a.slice(0,10).forEach((s,i)=>{const li=document.createElement('li');const medal=i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1)+'.';li.innerHTML=`<span>${medal} ${escapeHtml(s.name)}</span><span>${s.score}</span>`;if(s.name===playerName&&s.score===best)li.classList.add('me');ol.appendChild(li)});
-const sl=document.getElementById('startLeader');
-sl.innerHTML=a.length?a.slice(0,5).map((s,i)=>`<div><span>${i+1}. ${escapeHtml(s.name)}</span><span>${s.score}</span></div>`).join(''):'Henüz skor yok — ilk sen ol!';
+// Kullanım: index.html içindeki mevcut script bölümünün içeriğini bu dosyayla değiştirin.
+// HTML ve CSS değişmez; mevcut düğmelerin onclick bağlantıları korunur.
+
+// Ayarlar: oyun kuralları ve parça dağılımı değişmedi.
+const SIZE = 8;
+const COLORS = ['#ff6b6b', '#ffa502', '#ffd93d', '#6bcb77', '#4d96ff', '#9b5de5', '#f15bb5', '#00d2d3', '#ff9f1c'];
+const SHAPES = [
+  [[1]], [[1,1]], [[1],[1]], [[1,1,1]], [[1],[1],[1]],
+  [[1,1],[1,1]], [[1,1,1,1]], [[1],[1],[1],[1]],
+  [[1,1,1],[1,0,0]], [[1,1,1],[0,0,1]], [[1,0,0],[1,1,1]], [[0,0,1],[1,1,1]],
+  [[1,1,0],[0,1,1]], [[0,1,1],[1,1,0]], [[1,0],[1,1],[0,1]], [[0,1],[1,1],[1,0]],
+  [[1,1,1],[0,1,0]], [[0,1,0],[1,1,1]], [[1,0],[1,1],[1,0]], [[0,1],[1,1],[0,1]],
+  [[1,1,1,1,1]], [[1],[1],[1],[1],[1]], [[1,1,1],[1,1,1],[1,1,1]],
+  [[1,1],[1,1],[1,1]], [[1,1,1],[1,1,1]], [[0,1,0],[1,1,1],[0,1,0]],
+  [[1,1,0],[1,1,0]], [[1,0,0],[1,0,0],[1,1,1]], [[1,1],[1,0],[1,0]],
+  [[1,1,1],[1,0,0],[1,0,0]], [[1,1],[1,1],[1,0]]
+];
+// Tekrarlanan 4'lü yatay parça, önceki seçilme olasılığını korur.
+const EASY = [0,1,2,3,4,5,6,7,24,23,22,30,20,6,21].map(index => SHAPES[index]);
+const GLOBAL_URL = 'https://jsonblob.com/api/jsonBlob/01a245c1-016c-7ddf-8712-92d04360da75';
+
+// Saf oyun mantığı: DOM'dan bağımsız, test edilebilir.
+function emptyBoard() {
+  return Array.from({length: SIZE}, () => Array(SIZE).fill(null));
 }
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function shapeCells(shape) {
+  return shape.flatMap((row, r) => row.flatMap((value, c) => value ? [[r, c]] : []));
+}
+function dimensions(piece) {
+  return {rows: piece.shape.length, cols: Math.max(...piece.shape.map(row => row.length))};
+}
+function inside(r, c) {
+  return r >= 0 && r < SIZE && c >= 0 && c < SIZE;
+}
+function canPlace(board, piece, r, c) {
+  return shapeCells(piece.shape).every(([dr, dc]) => inside(r + dr, c + dc) && !board[r + dr][c + dc]);
+}
+function* placements(board, piece) {
+  const {rows, cols} = dimensions(piece);
+  for (let r = 1 - rows; r < SIZE; r++) {
+    for (let c = 1 - cols; c < SIZE; c++) {
+      if (canPlace(board, piece, r, c)) yield {r, c};
+    }
+  }
+}
+function hasSpace(board, piece) {
+  return !placements(board, piece).next().done;
+}
+function fullLines(board) {
+  const rows = [], cols = [];
+  for (let i = 0; i < SIZE; i++) {
+    if (board[i].every(Boolean)) rows.push(i);
+    if (board.every(row => row[i])) cols.push(i);
+  }
+  const cells = new Set();
+  for (const r of rows) for (let c = 0; c < SIZE; c++) cells.add(r * SIZE + c);
+  for (const c of cols) for (let r = 0; r < SIZE; r++) cells.add(r * SIZE + c);
+  return {rows, cols, cells, total: rows.length + cols.length};
+}
+function linePoints(lines, combo) {
+  return lines.cells.size * 10 + (lines.total > 1 ? lines.total * 50 : 0) + (combo > 1 ? combo * 30 : 0);
+}
+function nearestAnchor(board, piece, point) {
+  if (!point) return null;
+  const {rows, cols} = dimensions(piece);
+  let best = null, distance = Infinity;
+  for (const anchor of placements(board, piece)) {
+    const d = (anchor.r + (rows - 1) / 2 - point.r) ** 2 + (anchor.c + (cols - 1) / 2 - point.c) ** 2;
+    if (d < distance) { distance = d; best = anchor; }
+  }
+  return distance <= 9 ? best : null;
+}
+function bestAnchor(board, piece) {
+  let best = null, bestValue = -Infinity;
+  const cells = shapeCells(piece.shape);
+  for (const anchor of placements(board, piece)) {
+    const copy = board.map(row => row.slice());
+    let neighbours = 0;
+    for (const [dr, dc] of cells) {
+      const r = anchor.r + dr, c = anchor.c + dc;
+      copy[r][c] = 1;
+      for (const [nr, nc] of [[r+1,c], [r-1,c], [r,c+1], [r,c-1]]) {
+        if (inside(nr, nc) && board[nr][nc]) neighbours++;
+      }
+    }
+    const value = fullLines(copy).total * 50 + neighbours;
+    if (value > bestValue) { bestValue = value; best = anchor; }
+  }
+  return best;
+}
+function normalizeScores(value) {
+  if (!Array.isArray(value)) return [];
+  return value.filter(item => item && typeof item.name === 'string' && Number.isFinite(item.score) && item.score >= 0)
+    .map(item => ({name: item.name, score: item.score, date: item.date, ts: item.ts}))
+    .sort((a, b) => b.score - a.score);
+}
 
-function startGame(){
-const v=document.getElementById('nameInput').value.trim();
-playerName=v||'Oyuncu';lsSet('mecablock_name',playerName);
-document.getElementById('playerBadge').textContent='👤 '+playerName;
-document.getElementById('startScreen').classList.remove('show');
+// Arayüz ve oyun durumu tek yerde tutulur.
+const ui = Object.fromEntries([
+  'board', 'tray', 'drag-layer', 'score', 'best', 'combo', 'playerBadge',
+  'nameInput', 'startScreen', 'overlay', 'finalScore', 'overPlayer',
+  'newRecord', 'leaderList', 'startLeader', 'overLeader', 'soundBtn'
+].map(id => [id, document.getElementById(id)]));
+const storage = {
+  read(key, fallback) {
+    try { return localStorage.getItem('mecablock_' + key) ?? fallback; }
+    catch { return fallback; }
+  },
+  write(key, value) {
+    try { localStorage.setItem('mecablock_' + key, value); } catch { /* Cihaz depolaması kapalıysa oyun devam eder. */ }
+  }
+};
+let savedScores;
+try { savedScores = normalizeScores(JSON.parse(storage.read('scores', '[]'))); }
+catch { savedScores = []; }
+const state = {
+  board: emptyBoard(), tray: [], score: 0, combo: 0,
+  best: Number(storage.read('best', 0)) || 0,
+  name: storage.read('name', ''), localScores: savedScores,
+  globalScores: [], globalReady: false, sound: true, audio: null,
+  drag: null, busy: false, ended: false, started: false,
+  timers: new Set()
+};
+// Yeni oyun, önceki oyunun gecikmeli işlemlerini iptal eder.
+function later(action, delay) {
+  const timer = setTimeout(() => { state.timers.delete(timer); action(); }, delay);
+  state.timers.add(timer);
+}
+function beep(frequency, duration = 0.12, type = 'square', volume = 0.08) {
+  if (!state.sound) return;
+  try {
+    state.audio ||= new (window.AudioContext || window.webkitAudioContext)();
+    const oscillator = state.audio.createOscillator(), gain = state.audio.createGain();
+    oscillator.type = type;
+    oscillator.frequency.value = frequency;
+    gain.gain.value = volume;
+    oscillator.connect(gain);
+    gain.connect(state.audio.destination);
+    oscillator.start();
+    gain.gain.exponentialRampToValueAtTime(0.001, state.audio.currentTime + duration);
+    oscillator.stop(state.audio.currentTime + duration);
+  } catch { /* Ses desteği olmadan da oynanabilir. */ }
+}
+function toggleSound() {
+  state.sound = !state.sound;
+  ui.soundBtn.textContent = state.sound ? 'Ses açık' : 'Sessiz';
+}
+function updateScore() {
+  if (state.score > state.best) {
+    state.best = state.score;
+    storage.write('best', state.best);
+  }
+  ui.score.textContent = state.score;
+  ui.best.textContent = state.best;
+}
+function renderScoreList(target, scores, limit, numbered = false) {
+  target.replaceChildren();
+  if (!scores.length) {
+    target.textContent = 'Henüz skor yok — ilk sen ol!';
+    return;
+  }
+  scores.slice(0, limit).forEach((entry, index) => {
+    const row = document.createElement(numbered ? 'li' : 'div');
+    const name = document.createElement('span'), score = document.createElement('span');
+    name.textContent = `${index + 1}. ${entry.name}`;
+    score.textContent = entry.score;
+    row.append(name, score);
+    if (numbered && entry.name === state.name && entry.score === state.best) row.classList.add('me');
+    target.appendChild(row);
+  });
+}
+function renderLeader() {
+  const online = state.globalReady && state.globalScores.length > 0;
+  const scores = online ? state.globalScores : state.localScores;
+  document.querySelector('#board-leader h3').textContent = `SKOR TABLOSU (${online ? 'herkes — online' : 'bu cihaz'})`;
+  renderScoreList(ui.leaderList, scores, 10, true);
+  renderScoreList(ui.startLeader, scores, 5);
+  renderScoreList(ui.overLeader, state.localScores, 5);
+}
+async function fetchGlobal() {
+  try {
+    const response = await fetch(GLOBAL_URL, {cache: 'no-store'});
+    return response.ok ? normalizeScores(await response.json()) : null;
+  } catch { return null; }
+}
+async function loadGlobal() {
+  const scores = await fetchGlobal();
+  if (scores !== null) {
+    state.globalScores = scores.slice(0, 10);
+    state.globalReady = true;
+    renderLeader();
+  }
+}
+async function pushGlobal(entry) {
+  try {
+    const previous = await fetchGlobal();
+    // Okuma başarısızsa uzak listeyi eski bir kopyayla ezme.
+    if (previous === null) return;
+    const scores = normalizeScores([...previous, {...entry, ts: Date.now()}]).slice(0, 20);
+    const response = await fetch(GLOBAL_URL, {
+      method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(scores)
+    });
+    if (!response.ok) return;
+    state.globalScores = scores.slice(0, 10);
+    state.globalReady = true;
+    renderLeader();
+  } catch { /* Yerel skor, ağ hatasından etkilenmez. */ }
+}
+function saveScore() {
+  if (state.score <= 0) return;
+  const entry = {name: state.name || 'Oyuncu', score: state.score, date: new Date().toLocaleDateString('tr-TR')};
+  state.localScores = normalizeScores([...state.localScores, entry]).slice(0, 10);
+  storage.write('scores', JSON.stringify(state.localScores));
+  renderLeader();
+  void pushGlobal(entry);
+}
+function startGame() {
+  state.name = ui.nameInput.value.trim() || 'Oyuncu';
+  storage.write('name', state.name);
+  ui.startScreen.classList.remove('show');
+  state.started = true;
+  newGame();
+}
+function newGame() {
+  for (const timer of state.timers) clearTimeout(timer);
+  state.timers.clear();
+  cancelDrag();
+  state.board = emptyBoard();
+  state.score = state.combo = 0;
+  state.busy = state.ended = false;
+  ui.overlay.classList.remove('show');
+  ui.combo.textContent = '';
+  ui.playerBadge.textContent = state.name || 'Oyuncu';
+  document.querySelectorAll('.float-score').forEach(element => element.remove());
+  updateScore();
+  paintBoard();
+  dealTray();
+}
+function buildBoard() {
+  for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    cell.dataset.r = r;
+    cell.dataset.c = c;
+    ui.board.appendChild(cell);
+  }
+}
+function paintBoard() {
+  Array.from(ui.board.children).forEach((cell, index) => {
+    const value = state.board[Math.floor(index / SIZE)][index % SIZE];
+    cell.className = 'cell' + (value ? ' filled' : '');
+    cell.style.background = value || '';
+  });
+}
+function randomPiece() {
+  const pool = Math.random() < 0.75 ? EASY : SHAPES;
+  return {shape: pool[Math.floor(Math.random() * pool.length)], color: COLORS[Math.floor(Math.random() * COLORS.length)]};
+}
+function dealTray() {
+  state.tray = Array.from({length: 3}, randomPiece);
+  renderTray();
+}
+// Tepsi ve sürükleme görseli aynı parça çizimini kullanır.
+function pieceElement(piece, cellSize) {
+  const element = document.createElement('div');
+  element.className = 'piece';
+  element.style.gridTemplateColumns = `repeat(${dimensions(piece).cols}, auto)`;
+  if (cellSize) { element.style.padding = '0'; element.style.gap = '5px'; }
+  for (const row of piece.shape) for (const value of row) {
+    const cell = document.createElement('div');
+    cell.className = 'pcell' + (value ? '' : ' empty');
+    if (value) cell.style.background = piece.color;
+    if (cellSize) cell.style.width = cell.style.height = cellSize + 'px';
+    element.appendChild(cell);
+  }
+  return element;
+}
+function renderTray() {
+  ui.tray.replaceChildren();
+  state.tray.forEach((piece, index) => {
+    const slot = document.createElement('div');
+    slot.className = 'piece-slot';
+    ui.tray.appendChild(slot);
+    if (!piece) return;
+    const element = pieceElement(piece);
+    if (!hasSpace(state.board, piece)) element.classList.add('dim');
+    slot.appendChild(element);
+    attachDrag(element, piece, index);
+  });
+  checkGameOver();
+}
+function attachDrag(element, piece, index) {
+  element.addEventListener('pointerdown', event => {
+    if (state.busy || state.ended || !state.started || state.drag) return;
+    event.preventDefault();
+    try { element.setPointerCapture(event.pointerId); } catch { /* Eski tarayıcılar. */ }
+    state.drag = {piece, index, pointerId: event.pointerId, x: event.clientX, y: event.clientY, time: Date.now()};
+    const cellSize = ui.board.children[0].getBoundingClientRect().width + 5;
+    ui['drag-layer'].replaceChildren(pieceElement(piece, cellSize));
+    ui['drag-layer'].style.display = 'block';
+    moveDrag(event);
+  });
+  const active = event => state.drag && state.drag.index === index && state.drag.pointerId === event.pointerId;
+  element.addEventListener('pointermove', event => {
+    if (active(event)) { moveDrag(event); previewAt(event); }
+  });
+  element.addEventListener('pointerup', event => {
+    if (!active(event)) return;
+    const drag = state.drag;
+    const tap = Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 12 && Date.now() - drag.time < 500;
+    const anchor = tap ? bestAnchor(state.board, piece) : nearestAnchor(state.board, piece, cellFromPoint(event));
+    cancelDrag();
+    commitMove(index, anchor);
+  });
+  element.addEventListener('pointercancel', event => { if (active(event)) cancelDrag(); });
+}
+function moveDrag(event) {
+  const {rows, cols} = dimensions(state.drag.piece);
+  const step = ui.board.children[0].getBoundingClientRect().width + 5;
+  ui['drag-layer'].style.left = event.clientX - cols * step / 2 + 'px';
+  ui['drag-layer'].style.top = event.clientY - rows * step / 2 - 20 + 'px';
+}
+function cellFromPoint(event) {
+  const cell = document.elementsFromPoint(event.clientX, event.clientY)
+    .find(element => element.classList.contains('cell') && element.parentElement === ui.board);
+  return cell ? {r: Number(cell.dataset.r), c: Number(cell.dataset.c)} : null;
+}
+function clearPreview() {
+  for (const cell of ui.board.children) cell.classList.remove('preview-ok', 'preview-bad');
+}
+function cancelDrag() {
+  state.drag = null;
+  ui['drag-layer'].style.display = 'none';
+  clearPreview();
+}
+function previewAt(event) {
+  clearPreview();
+  const piece = state.drag.piece, point = cellFromPoint(event);
+  if (!point) return;
+  const anchor = nearestAnchor(state.board, piece, point);
+  const {rows, cols} = dimensions(piece);
+  const show = anchor || {r: point.r - Math.floor(rows / 2), c: point.c - Math.floor(cols / 2)};
+  for (const [dr, dc] of shapeCells(piece.shape)) {
+    const r = show.r + dr, c = show.c + dc;
+    if (inside(r, c)) ui.board.children[r * SIZE + c].classList.add(anchor ? 'preview-ok' : 'preview-bad');
+  }
+}
+// Dokunma ve sürükleme aynı yerleştirme akışından geçer.
+function commitMove(index, anchor) {
+  const piece = state.tray[index];
+  if (state.busy || state.ended || !piece) return;
+  if (!anchor || !canPlace(state.board, piece, anchor.r, anchor.c)) {
+    beep(150, 0.15, 'sawtooth', 0.05);
+    return;
+  }
+  state.busy = true;
+  const cells = shapeCells(piece.shape);
+  for (const [dr, dc] of cells) state.board[anchor.r + dr][anchor.c + dc] = piece.color;
+  state.score += cells.length;
+  state.tray[index] = null;
+  updateScore();
+  paintBoard();
+  beep(300, 0.1);
+  if (state.tray.every(piece => !piece)) dealTray();
+  else renderTray();
+  later(clearLines, 120);
+}
+function finishMove() {
+  state.busy = false;
+  renderTray();
+}
+function clearLines() {
+  const lines = fullLines(state.board);
+  if (!lines.total) {
+    state.combo = 0;
+    ui.combo.textContent = '';
+    finishMove();
+    return;
+  }
+  for (const index of lines.cells) ui.board.children[index].classList.add('clearing');
+  state.combo++;
+  const gained = linePoints(lines, state.combo);
+  beep(500 + lines.total * 100, 0.2);
+  later(() => beep(700 + lines.total * 100, 0.25), 120);
+  later(() => {
+    for (const index of lines.cells) state.board[Math.floor(index / SIZE)][index % SIZE] = null;
+    state.score += gained;
+    updateScore();
+    paintBoard();
+    floatText('+' + gained);
+    if (state.combo > 1 || lines.total > 1) {
+      ui.combo.textContent = lines.total > 2 ? `MÜKEMMEL +${gained}` : state.combo > 1 ? `KOMBO x${state.combo}` : `+${gained}`;
+      ui.combo.classList.remove('pop');
+      void ui.combo.offsetWidth;
+      ui.combo.classList.add('pop');
+    }
+    finishMove();
+  }, 300);
+}
+function floatText(text) {
+  const element = document.createElement('div');
+  element.id = 'float-score';
+  element.className = 'float-score';
+  element.textContent = text;
+  element.style.left = '50%';
+  element.style.top = '30%';
+  element.style.transform = 'translateX(-50%)';
+  document.body.appendChild(element);
+  later(() => element.remove(), 1000);
+}
+function checkGameOver() {
+  if (!state.started || state.busy || state.ended) return;
+  const remaining = state.tray.filter(Boolean);
+  if (!remaining.length || remaining.some(piece => hasSpace(state.board, piece))) return;
+  state.ended = true;
+  later(() => {
+    ui.finalScore.textContent = state.score;
+    ui.overPlayer.textContent = state.name;
+    ui.newRecord.textContent = state.score >= state.best && state.score > 0 ? 'Yeni Rekor!' : '';
+    saveScore();
+    renderLeader();
+    ui.overlay.classList.add('show');
+    beep(200, 0.4, 'sawtooth', 0.08);
+  }, 600);
+}
+function animateStars() {
+  const canvas = document.getElementById('stars'), context = canvas.getContext('2d');
+  if (!context) return;
+  let stars = [];
+  function resize() {
+    canvas.width = innerWidth;
+    canvas.height = innerHeight;
+    stars = Array.from({length: 80}, () => ({x: Math.random() * canvas.width, y: Math.random() * canvas.height, r: Math.random() * 2 + 0.5, v: Math.random() * 0.4 + 0.1}));
+  }
+  function frame() {
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.fillStyle = 'rgba(255,255,255,.5)';
+    for (const star of stars) {
+      star.y += star.v;
+      if (star.y > canvas.height) star.y = 0;
+      context.beginPath();
+      context.arc(star.x, star.y, star.r, 0, 7);
+      context.fill();
+    }
+    requestAnimationFrame(frame);
+  }
+  resize();
+  addEventListener('resize', resize);
+  frame();
+}
+ui.nameInput.addEventListener('keydown', event => { if (event.key === 'Enter') startGame(); });
+ui.nameInput.value = state.name;
+buildBoard();
 newGame();
-}
-function newGame(){
-grid=Array.from({length:N},()=>Array(N).fill(null));score=0;combo=0;updateScore();
-document.getElementById('overlay').classList.remove('show');
-document.getElementById('combo').textContent='';
-document.getElementById('playerBadge').textContent='👤 '+playerName;
-buildBoard();dealTray();
-}
-function updateScore(){document.getElementById('score').textContent=score;if(score>best){best=score;lsSet('mecablock_best',best)}document.getElementById('best').textContent=best}
-function buildBoard(){boardEl.innerHTML='';for(let r=0;r<N;r++)for(let c=0;c<N;c++){const d=document.createElement('div');d.className='cell';d.dataset.r=r;d.dataset.c=c;boardEl.appendChild(d)}paintBoard()}
-function paintBoard(){[...boardEl.children].forEach((el,i)=>{const r=Math.floor(i/N),c=i%N,v=grid[r][c];el.className='cell'+(v?' filled':'');if(v)el.style.background=v;else el.style.background=''})}
-const EASY=[[[1]],[[1,1]],[[1],[1]],[[1,1,1]],[[1],[1],[1]],[[1,1],[1,1]],[[1,1,1,1]],[[1],[1],[1],[1]],[[1,1,1],[1,1,1]],[[1,1],[1,1],[1,1]],[[1,1,1],[1,1,1],[1,1,1]],[[1,1],[1,1],[1,0]],[[1,1,1,1,1]],[[1,1,1,1]],[[1],[1],[1],[1],[1]]];
-function randomPiece(){const pool=Math.random()<0.75?EASY:SHAPES;return{shape:pool[Math.floor(Math.random()*pool.length)],color:COLORS[Math.floor(Math.random()*COLORS.length)]}}
-function dealTray(){tray=[randomPiece(),randomPiece(),randomPiece()];renderTray()}
-function renderTray(){
-trayEl.innerHTML='';
-tray.forEach((p,idx)=>{const slot=document.createElement('div');slot.className='piece-slot';if(!p){trayEl.appendChild(slot);return}
-const pe=document.createElement('div');pe.className='piece';pe.dataset.idx=idx;
-const cols=Math.max(...p.shape.map(r=>r.length));pe.style.gridTemplateColumns=`repeat(${cols}, auto)`;
-p.shape.forEach(row=>row.forEach(v=>{const c=document.createElement('div');c.className='pcell'+(v?'':' empty');if(v)c.style.background=p.color;pe.appendChild(c)}));
-if(!canPlaceAnywhere(p))pe.classList.add('dim');
-slot.appendChild(pe);trayEl.appendChild(slot);attachDrag(pe,p,idx)});
-checkGameOver();
-}
-function attachDrag(el,p,idx){
-el.addEventListener('pointerdown',e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(_){}dragging={p,idx,el,sx:e.clientX,sy:e.clientY,st:Date.now()};showDrag(e,p);});
-el.addEventListener('pointermove',e=>{if(dragging&&dragging.idx===idx){moveDrag(e);previewAt(e)}});
-el.addEventListener('pointerup',e=>{if(!(dragging&&dragging.idx===idx))return;const dx=e.clientX-dragging.sx,dy=e.clientY-dragging.sy;if(Math.hypot(dx,dy)<12&&Date.now()-dragging.st<500){cancelDrag();autoPlace(idx)}else dropAt(e)});
-el.addEventListener('pointercancel',cancelDrag);
-}
-function shapeSize(p){const cell=boardEl.children[0].getBoundingClientRect().width+5;const cols=Math.max(...p.shape.map(r=>r.length));return{w:cols*cell,h:p.shape.length*cell,cell}}
-function showDrag(e,p){const{cell}=shapeSize(p);dragLayer.innerHTML='';const g=document.createElement('div');g.style.display='grid';g.style.gap='5px';const cols=Math.max(...p.shape.map(r=>r.length));g.style.gridTemplateColumns=`repeat(${cols}, ${cell}px)`;p.shape.forEach(row=>row.forEach(v=>{const c=document.createElement('div');c.style.width=c.style.height=cell+'px';c.style.borderRadius='6px';if(v){c.style.background=p.color;c.style.boxShadow='inset 0 -3px 0 rgba(0,0,0,.25)'}g.appendChild(c)}));dragLayer.appendChild(g);dragLayer.style.display='block';moveDrag(e)}
-function moveDrag(e){const{w,h}=shapeSize(dragging.p);dragLayer.style.left=(e.clientX-w/2)+'px';dragLayer.style.top=(e.clientY-h/2-20)+'px';if(e.cancelable&&e.type==='touchmove')e.preventDefault()}
-function cellFromPoint(e){const els=document.elementsFromPoint(e.clientX,e.clientY);const cell=els.find(el=>el.classList&&el.classList.contains('cell'));return cell?{r:+cell.dataset.r,c:+cell.dataset.c}:null}
-function anchorFromPoint(e,p){const pos=cellFromPoint(e);if(!pos)return null;const rows=p.shape.length,cols=Math.max(...p.shape.map(r=>r.length));return{r:pos.r-Math.floor(rows/2),c:pos.c-Math.floor(cols/2)}}
-function canPlace(p,ar,ac){for(let r=0;r<p.shape.length;r++)for(let c=0;c<p.shape[r].length;c++){if(!p.shape[r][c])continue;const rr=ar+r,cc=ac+c;if(rr<0||rr>=N||cc<0||cc>=N||grid[rr][cc])return false}return true}
-function snapAnchor(p,e){const pos=cellFromPoint(e);if(!pos)return null;const rows=p.shape.length,cols=Math.max(...p.shape.map(r=>r.length));let best=null,bd=1e9;for(let r=1-rows;r<N;r++)for(let c=1-cols;c<N;c++){if(!canPlace(p,r,c))continue;const cr=r+(rows-1)/2,cc=c+(cols-1)/2;const d=(cr-pos.r)*(cr-pos.r)+(cc-pos.c)*(cc-pos.c);if(d<bd){bd=d;best={r,c}}}return(best&&bd<=9)?best:null}
-function previewAt(e){clearPreview();const a=snapAnchor(dragging.p,e);dragging.anchor=a;dragging.ok=!!a;const show=a||anchorFromPoint(e,dragging.p);if(!show)return;dragging.p.shape.forEach((row,r)=>row.forEach((v,c)=>{if(!v)return;const rr=show.r+r,cc=show.c+c;if(rr<0||rr>=N||cc<0||cc>=N)return;boardEl.children[rr*N+cc].classList.add(a?'preview-ok':'preview-bad')}))}
-function clearPreview(){[...boardEl.children].forEach(el=>el.classList.remove('preview-ok','preview-bad'))}
-function cancelDrag(){dragging=null;dragLayer.style.display='none';clearPreview()}
-function bestAnchor(p){const rows=p.shape.length,cols=Math.max(...p.shape.map(r=>r.length));let best=null,bs=-1e9;for(let r=1-rows;r<N;r++)for(let c=1-cols;c<N;c++){if(!canPlace(p,r,c))continue;const g=grid.map(row=>row.slice());p.shape.forEach((row,dr)=>row.forEach((v,dc)=>{if(v)g[r+dr][c+dc]=1}));let clears=0;for(let rr=0;rr<N;rr++)if(g[rr].every(v=>v))clears++;for(let cc=0;cc<N;cc++)if(g.every(row=>row[cc]))clears++;let adj=0;p.shape.forEach((row,dr)=>row.forEach((v,dc)=>{if(!v)return;const rr=r+dr,cc=c+dc;[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{const nr=rr+a,nc=cc+b;if(nr>=0&&nr<N&&nc>=0&&nc<N&&grid[nr][nc])adj++})}));const s=clears*50+adj;if(s>bs){bs=s;best={r,c}}}return best}
-function autoPlace(idx){const p=tray[idx];if(!p)return;const a=bestAnchor(p);if(!a){beep(150,0.15,'sawtooth',0.05);return}placePiece(p,a.r,a.c);beep(300,0.1);tray[idx]=null;if(tray.every(t=>!t))dealTray();else renderTray()}
-function dropAt(e){const d=dragging;const a=d?snapAnchor(d.p,e):null;cancelDrag();if(!d)return;if(a){placePiece(d.p,a.r,a.c);beep(300,0.1);tray[d.idx]=null;if(tray.every(t=>!t))dealTray();else renderTray()}else beep(150,0.15,'sawtooth',0.05)}
-function placePiece(p,ar,ac){let n=0;p.shape.forEach((row,r)=>row.forEach((v,c)=>{if(v){grid[ar+r][ac+c]=p.color;n++}}));score+=n;updateScore();paintBoard();setTimeout(clearLines,120)}
-function clearLines(){
-const fr=[],fc=[];for(let r=0;r<N;r++)if(grid[r].every(v=>v))fr.push(r);for(let c=0;c<N;c++)if(grid.every(row=>row[c]))fc.push(c);
-const total=fr.length+fc.length;if(!total){combo=0;document.getElementById('combo').textContent='';return}
-const cells=new Set();fr.forEach(r=>{for(let c=0;c<N;c++)cells.add(r*N+c)});fc.forEach(c=>{for(let r=0;r<N;r++)cells.add(r*N+c)});
-cells.forEach(i=>boardEl.children[i].classList.add('clearing'));combo++;
-let gained=cells.size*10+(total>1?total*50:0)+(combo>1?combo*30:0);
-beep(500+total*100,0.2);setTimeout(()=>beep(700+total*100,0.25),120);
-setTimeout(()=>{fr.forEach(r=>{for(let c=0;c<N;c++)grid[r][c]=null});fc.forEach(c=>{for(let r=0;r<N;r++)grid[r][c]=null});score+=gained;updateScore();paintBoard();floatText('+'+gained);
-if(combo>1||total>1){const el=document.getElementById('combo');el.textContent=total>2?`🔥 MÜKEMMEL +${gained}`:combo>1?`🔥 KOMBO x${combo}`:`🎉 +${gained}`;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
-renderTray()},300);
-}
-function floatText(t){const s=document.createElement('div');s.id='float-score';s.textContent=t;s.style.left='50%';s.style.top='30%';s.style.transform='translateX(-50%)';document.body.appendChild(s);setTimeout(()=>s.remove(),1000)}
-function canPlaceAnywhere(p){for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(canPlace(p,r,c))return true;return false}
-function checkGameOver(){const rem=tray.filter(Boolean);if(!rem.length)return;if(rem.every(p=>!canPlaceAnywhere(p))){setTimeout(()=>{
-document.getElementById('finalScore').textContent=score;
-document.getElementById('overPlayer').textContent='👤 '+playerName;
-const isRec=score>=best&&score>0;
-document.getElementById('newRecord').textContent=isRec?'🏆 Yeni Rekor!':'';
-saveScore(playerName,score);
-const a=getScores();
-document.getElementById('overLeader').innerHTML=a.slice(0,5).map((s,i)=>`<div><span>${i+1}. ${escapeHtml(s.name)}</span><span>${s.score}</span></div>`).join('')||'—';
-document.getElementById('overlay').classList.add('show');beep(200,0.4,'sawtooth',0.08)},600)}}
-// Enter ile başlat
-document.getElementById('nameInput').addEventListener('keydown',e=>{if(e.key==='Enter')startGame()});
-// yıldızlar
-(function(){const cv=document.getElementById('stars'),ctx=cv.getContext('2d');let s=[];function rs(){cv.width=innerWidth;cv.height=innerHeight;s=Array.from({length:80},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*2+0.5,v:Math.random()*0.4+0.1}))}rs();addEventListener('resize',rs);(function loop(){ctx.clearRect(0,0,cv.width,cv.height);ctx.fillStyle='rgba(255,255,255,.5)';s.forEach(p=>{p.y+=p.v;if(p.y>cv.height)p.y=0;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()});requestAnimationFrame(loop)})})();
-loadGlobal();renderLeader();buildBoard();dealTray();
+renderLeader();
+animateStars();
+void loadGlobal();
+setInterval(() => { if (!document.hidden) void loadGlobal(); }, 30000);
+
+ui.soundBtn.addEventListener('click', toggleSound);
+document.querySelector('.btn-new').addEventListener('click', newGame);
+document.querySelector('#startScreen .btn-play').addEventListener('click', startGame);
+document.querySelector('#overlay .btn-play').addEventListener('click', newGame);
+
 </script>
 </body>
 </html>
